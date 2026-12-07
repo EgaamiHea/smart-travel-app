@@ -92,25 +92,23 @@ jobs:
         if: always()
         run: |
           set -e
-          # simple-elf 在 allure-history 内留了 root 所属 .git，会污染发布仓库导致分支错位，先清掉
+          # simple-elf 在 allure-history 内留了 root 所属 .git，会污染发布仓库，先清掉
           sudo rm -rf allure-history/.git
           PUB_DIR="$RUNNER_TEMP/gh-pages-pub"
           REMOTE_URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
-          # 已存在 gh-pages 则克隆保留历史报告目录；首次部署则新建分支
+          # 已存在 gh-pages 则克隆保留历史报告；首次部署则新建分支（全部绝对路径 + git -C，不 cd）
           if git clone --depth=1 --branch gh-pages "$REMOTE_URL" "$PUB_DIR" 2>/dev/null; then
             echo "existing gh-pages branch found, keeping history"
           else
             echo "first deployment, creating gh-pages branch"
             rm -rf "$PUB_DIR"
             mkdir -p "$PUB_DIR"
-            cd "$PUB_DIR"
-            git init -b gh-pages
-            git remote add origin "$REMOTE_URL"
+            git -C "$PUB_DIR" init -b gh-pages
+            git -C "$PUB_DIR" remote add origin "$REMOTE_URL"
           fi
-          cp -R allure-history/. "$PUB_DIR"/
-          cd "$PUB_DIR"
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add --all
-          git commit -m "deploy: ${{ github.sha }}" || echo "nothing to commit"
-          git push origin gh-pages
+          cp -R "$GITHUB_WORKSPACE/allure-history/." "$PUB_DIR"/
+          git -C "$PUB_DIR" config user.name "github-actions[bot]"
+          git -C "$PUB_DIR" config user.email "github-actions[bot]@users.noreply.github.com"
+          git -C "$PUB_DIR" add --all
+          git -C "$PUB_DIR" commit -m "deploy: ${{ github.sha }}" || echo "nothing to commit"
+          git -C "$PUB_DIR" push origin gh-pages
