@@ -89,10 +89,28 @@ jobs:
           allure_results: allure-results
 
       - name: Publish report to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
         if: always()
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: gh-pages
-          publish_dir: allure-history
-          keep_files: true
+        run: |
+          set -e
+          # simple-elf 在 allure-history 内留了 root 所属 .git，会污染发布仓库导致分支错位，先清掉
+          sudo rm -rf allure-history/.git
+          PUB_DIR="$RUNNER_TEMP/gh-pages-pub"
+          REMOTE_URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          # 已存在 gh-pages 则克隆保留历史报告目录；首次部署则新建分支
+          if git clone --depth=1 --branch gh-pages "$REMOTE_URL" "$PUB_DIR" 2>/dev/null; then
+            echo "existing gh-pages branch found, keeping history"
+          else
+            echo "first deployment, creating gh-pages branch"
+            rm -rf "$PUB_DIR"
+            mkdir -p "$PUB_DIR"
+            cd "$PUB_DIR"
+            git init -b gh-pages
+            git remote add origin "$REMOTE_URL"
+          fi
+          cp -R allure-history/. "$PUB_DIR"/
+          cd "$PUB_DIR"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add --all
+          git commit -m "deploy: ${{ github.sha }}" || echo "nothing to commit"
+          git push origin gh-pages
