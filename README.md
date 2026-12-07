@@ -71,15 +71,27 @@ python -m pytest tests/ --tier smoke
 
 # 3. Flutter 客户端（Web 端）
 flutter run -d chrome
+
+# 4. Web UI 自动化（前置：构建并静态托管前端产物）
+cd app && flutter build web \
+  --dart-define=API_BASE_URL=http://127.0.0.1:8000 \
+  --dart-define=API_TOKEN=dev-token
+cd build/web && python3 -m http.server 8080 &
+cd ../.. && python -m pytest tests/ui/ -v
 ```
+
+UI 自动化说明：被测对象为 Flutter Web 语义树（SemanticsBinding.ensureSemantics），
+Playwright 通过 get_by_role / get_by_label 定位；语义节点分两类——Text 型（文本在
+元素内容）与组合型（文本在 aria-label），PO 基类 `_sem()` 统一兼容。AI 用例约定
+backend 以 mock 模式启动（不注入 DEEPSEEK_API_KEY）以保证断言确定性。
 
 ## 六、工程状态
 
 - [x] M0 环境搭建（Flutter SDK + Android SDK + 模拟器）
-- [ ] M1 契约基线 + Mock 后端 + 接口自动化
-- [ ] M2 Flutter 客户端核心页面
-- [ ] M3 AI 智能体（行程助手 + AI 辅助测试）
-- [ ] M4 Web UI 自动化
+- [x] M1 契约基线 + Mock 后端 + 接口自动化
+- [x] M2 Flutter 客户端核心页面
+- [x] M3 AI 智能体（行程助手 + AI 辅助测试）
+- [x] M4 Web UI 自动化
 - [ ] M5 CI 流水线接入
 
 ## 七、声明

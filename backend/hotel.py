@@ -185,6 +185,19 @@ def order_detail(order_no):
     })
 
 
+@bp.route("/orders/<order_no>/checkout", methods=["POST"])
+@require_token
+def checkout(order_no):
+    """入住完成：CONFIRMED -> COMPLETED，离店后订单才可点评。"""
+    order = store.orders.get(order_no)
+    if order is None or order["type"] != "HOTEL":
+        return err(2001, "订单不存在", http=404)
+    if order["status"] != "CONFIRMED":
+        return err(2002, "订单状态不允许入住完成", http=409)
+    order["status"] = "COMPLETED"
+    return ok({"order_no": order_no, "status": "COMPLETED"})
+
+
 @bp.route("/orders/<order_no>/cancel", methods=["POST"])
 @require_token
 def cancel(order_no):

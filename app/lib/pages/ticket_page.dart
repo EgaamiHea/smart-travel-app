@@ -11,7 +11,7 @@ class TicketPage extends StatefulWidget {
 }
 
 class _TicketPageState extends State<TicketPage> {
-  final _cityCtrl = TextEditingController(text: '北京');
+  final _cityCtrl = TextEditingController(text: '上海');
   final _dateCtrl = TextEditingController(text: '2026-12-21');
   final _visitorCtrl = TextEditingController(text: '测试用户');
   final _mobileCtrl = TextEditingController(text: '13800000000');
@@ -31,7 +31,8 @@ class _TicketPageState extends State<TicketPage> {
     setState(() {
       _loading = false;
       if (code == 200 && body['code'] == 0) {
-        _products = (body['data']['products'] ?? []) as List;
+        // 契约：搜索响应 data 直接为门票数组（见 docs/api_ticket_contract.md）
+        _products = (body['data'] ?? []) as List;
         _message = '';
       } else {
         _products = [];
@@ -116,7 +117,7 @@ class _TicketPageState extends State<TicketPage> {
               key: Key('ticket-item-${m['product_id']}'),
               child: ListTile(
                 title: Text('${m['name']}（${m['category']}）'),
-                subtitle: Text('${m['description']} 库存 ${m['stock']}'),
+                subtitle: Text('${m['city']} 评分 ${m['rating']} 库存 ${m['stock']}'),
                 trailing: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

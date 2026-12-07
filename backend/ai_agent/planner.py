@@ -12,7 +12,7 @@ import os
 import requests
 from flask import Blueprint, request
 
-from ..auth import err, get_body, require_token
+from ..auth import err, get_body, ok, require_token
 
 ai_bp = Blueprint("ai", __name__, url_prefix="/api/ai")
 
@@ -108,5 +108,5 @@ def plan():
         days = 3
 
     if DEEPSEEK_API_KEY:
-        return _llm_plan(query, city, days)
-    return _mock_plan(city, days)
+        return ok(_llm_plan(query, city, days))
+    return ok(_mock_plan(city, days))

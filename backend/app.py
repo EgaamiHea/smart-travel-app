@@ -84,4 +84,7 @@ app = create_app()
 
 if __name__ == "__main__":
     port = int(os.environ.get("MOCK_PORT", "8000"))
-    app.run(host="127.0.0.1", port=port, debug=True)
+    # debug 默认关闭：Flask reloader 在长驻脚本下偶发 master 持 socket 不应答；
+    # 需要热重载时显式 FLASK_DEBUG=1 启动。
+    debug = os.environ.get("FLASK_DEBUG", "0") == "1"
+    app.run(host="127.0.0.1", port=port, debug=debug)

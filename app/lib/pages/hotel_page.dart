@@ -21,6 +21,7 @@ class _HotelPageState extends State<HotelPage> {
   String _message = '';
   String _orderNo = '';
   String _hotelName = '';
+  bool _checkedIn = false;
   bool _loading = false;
 
   Future<void> _search() async {
@@ -33,7 +34,8 @@ class _HotelPageState extends State<HotelPage> {
     setState(() {
       _loading = false;
       if (code == 200 && body['code'] == 0) {
-        _hotels = (body['data']['hotels'] ?? []) as List;
+        // 契约：搜索响应 data 直接为酒店数组（见 docs/api_hotel_contract.md）
+        _hotels = (body['data'] ?? []) as List;
         _message = '';
       } else {
         _hotels = [];
@@ -43,8 +45,18 @@ class _HotelPageState extends State<HotelPage> {
   }
 
   Future<void> _order(Map<String, dynamic> hotel) async {
-    final rooms = hotel['rooms'] as List? ?? [];
-    if (rooms.isEmpty) return;
+    // 搜索列表不含房型，需先查详情取第一个房型再下单
+    final (detailCode, detailBody) =
+        await ApiClient.instance.get('/api/hotel/${hotel['hotel_id']}');
+    if (detailCode != 200 || detailBody['code'] != 0) {
+      setState(() => _message = detailBody['message'] ?? '查询房型失败');
+      return;
+    }
+    final rooms = (detailBody['data']['rooms'] ?? []) as List;
+    if (rooms.isEmpty) {
+      setState(() => _message = '该酒店无可用房型');
+      return;
+    }
     final room = rooms.first as Map<String, dynamic>;
     final (code, body) = await ApiClient.instance.post('/api/hotel/orders', {
       'hotel_id': hotel['hotel_id'],
@@ -74,6 +86,20 @@ class _HotelPageState extends State<HotelPage> {
       _message = body['code'] == 0
           ? '支付成功，状态：${body['data']['status']}'
           : body['message'] ?? '支付失败';
+    });
+  }
+
+  Future<void> _checkout() async {
+    if (_orderNo.isEmpty) return;
+    final (_, body) = await ApiClient.instance
+        .post('/api/hotel/orders/$_orderNo/checkout', {});
+    setState(() {
+      if (body['code'] == 0) {
+        _checkedIn = true;
+        _message = '入住完成，状态：${body['data']['status']}';
+      } else {
+        _message = body['message'] ?? '入住失败';
+      }
     });
   }
 
@@ -120,7 +146,6 @@ class _HotelPageState extends State<HotelPage> {
               style: Theme.of(context).textTheme.titleMedium),
           ..._hotels.map((h) {
             final m = h as Map<String, dynamic>;
-            final rooms = m['rooms'] as List? ?? [];
             return Card(
               key: Key('hotel-item-${m['hotel_id']}'),
               child: ListTile(
@@ -129,9 +154,8 @@ class _HotelPageState extends State<HotelPage> {
                 trailing: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (rooms.isNotEmpty)
-                      Text('¥${(rooms.first as Map)['price']}/晚',
-                          style: Theme.of(context).textTheme.titleMedium),
+                    Text('¥${m['min_price']}/晚起',
+                        style: Theme.of(context).textTheme.titleMedium),
                     TextButton(
                       key: Key('hotel-order-${m['hotel_id']}'),
                       onPressed: () => _order(m),
@@ -159,9 +183,14 @@ class _HotelPageState extends State<HotelPage> {
                   onPressed: _pay,
                   child: const Text('支付')),
               OutlinedButton(
-                  key: const Key('hotel-review-btn'),
-                  onPressed: _review,
-                  child: const Text('点评')),
+                  key: const Key('hotel-checkout-btn'),
+                  onPressed: _checkout,
+                  child: const Text('入住')),
+              if (_checkedIn)
+                OutlinedButton(
+                    key: const Key('hotel-review-btn'),
+                    onPressed: _review,
+                    child: const Text('点评')),
             ],
           ),
         ],
