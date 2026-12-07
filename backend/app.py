@@ -1,0 +1,74 @@
+# -*- coding: utf-8 -*-
+"""Flask Mock 后端入口。
+
+启动：python backend/app.py（默认 127.0.0.1:8000，MOCK_PORT 可覆盖）
+"""
+import os
+
+from flask import Flask
+
+from .auth import ok, require_token
+from .flight import bp as flight_bp
+from .hotel import bp as hotel_bp
+from .store import store
+from .ticket import bp as ticket_bp
+from .ai_agent import ai_bp
+
+
+def create_app():
+    app = Flask(__name__)
+    app.register_blueprint(flight_bp)
+    app.register_blueprint(hotel_bp)
+    app.register_blueprint(ticket_bp)
+    app.register_blueprint(ai_bp)
+
+    @app.route("/healthz")
+    def healthz():
+        return ok({"status": "UP"})
+
+    @app.route("/api/account/balance")
+    @require_token
+    def balance():
+        return ok({"balance": store.balance})
+
+    @app.route("/api/admin/reset", methods=["POST"])
+    def reset():
+        """幂等造数入口：清空重建基线数据，测试前后调用保证环境干净。"""
+        store.seed()
+        return ok({"message": "reset done"})
+
+    @app.route("/api/admin/balance", methods=["POST"])
+    def set_balance():
+        """测试造数：设置账户余额（幂等，配合余额不足场景）。"""
+        from flask import request
+        body = request.get_json(force=True) or {}
+        balance = body.get("balance")
+        if not isinstance(balance, int) or balance < 0:
+            return err(1001, "balance 应为非负整数")
+        store.balance = balance
+        return ok({"balance": store.balance})
+
+    @app.route("/api/admin/stock", methods=["POST"])
+    def set_stock():
+        """测试造数：设置门票商品库存（幂等，配合库存不足场景）。"""
+        from flask import request
+        body = request.get_json(force=True) or {}
+        product_id = body.get("product_id")
+        stock = body.get("stock")
+        if not product_id or not isinstance(stock, int) or stock < 0:
+            return err(1001, "product_id/stock 必填且 stock 非负")
+        for t in store.tickets:
+            if t["product_id"] == product_id:
+                t["stock"] = stock
+                return ok({"product_id": product_id, "stock": stock})
+        return err(1202, "商品不存在", http=404)
+
+    return app
+
+
+app = create_app()
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("MOCK_PORT", "8000"))
+    app.run(host="127.0.0.1", port=port, debug=True)

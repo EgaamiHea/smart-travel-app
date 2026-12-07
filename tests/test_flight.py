@@ -1,0 +1,145 @@
+# -*- coding: utf-8 -*-
+"""机票域接口用例（契约：docs/api_flight_contract.md）。
+
+13 列元数据：ID | 模块 | 优先级 | 用例名称 | 接口名称 | 前置条件 |
+请求URL | 请求方法 | 请求头 | 请求参数类型 | 请求参数 | 预期结果 | 实际结果
+"""
+import pytest
+
+PASSENGER = {"name": "张三", "id_card": "110101199001011234"}
+MOBILE = "13800138000"
+
+pytestmark = pytest.mark.domain("travel-booking")
+
+
+@pytest.mark.tier("smoke")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1001")
+def test_flight_search_returns_sorted_flights(flight_api):
+    """TC-1001 P0 机票搜索成功：返回上海→北京航班且按出发时间升序。"""
+    status, body = flight_api.search("上海", "北京", "2026-12-20")
+    assert status == 200, "HTTP 状态码应 200，实际 {}".format(status)
+    assert body["code"] == 0, "业务码应 0，实际 {}".format(body["code"])
+    flights = body["data"]
+    assert len(flights) >= 1, "至少返回 1 个航班，实际 {}".format(len(flights))
+    assert all(f["flight_no"] for f in flights), "航班号不应为空"
+    times = [f["dep_time"] for f in flights]
+    assert times == sorted(times), "默认应按出发时间升序，实际 {}".format(times)
+
+
+@pytest.mark.tier("smoke")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1002")
+def test_flight_create_pay_issue_main_flow(flight_api):
+    """TC-1002 P0 主链路：下单→支付→出票，票号数量=乘机人数。"""
+    status, body = flight_api.create_order("MU5101", "ECONOMY", [PASSENGER], MOBILE)
+    assert status == 200 and body["code"] == 0, "下单应成功，实际 {}/{}".format(status, body)
+    order_no = body["data"]["order_no"]
+    assert body["data"]["status"] == "PENDING_PAYMENT"
+    assert body["data"]["total_amount"] == 680, "单张经济舱票价应为 680"
+
+    status, body = flight_api.pay(order_no)
+    assert status == 200 and body["code"] == 0, "支付应成功，实际 {}/{}".format(status, body)
+    assert body["data"]["status"] == "ISSUED"
+    assert len(body["data"]["ticket_nos"]) == 1, "票号数量应等于乘机人数"
+
+    status, body = flight_api.detail(order_no)
+    assert body["data"]["status"] == "ISSUED"
+    assert body["data"]["flight_no"] == "MU5101"
+
+
+@pytest.mark.tier("smoke")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1003")
+def test_flight_refund_returns_80_percent(flight_api):
+    """TC-1003 P0 退票：已出票订单退款金额为票面价 80%。"""
+    _, body = flight_api.create_order("MU5101", "ECONOMY", [PASSENGER], MOBILE)
+    order_no = body["data"]["order_no"]
+    total = body["data"]["total_amount"]
+    flight_api.pay(order_no)
+
+    status, body = flight_api.refund(order_no)
+    assert status == 200 and body["code"] == 0, "退票应成功，实际 {}/{}".format(status, body)
+    assert body["data"]["status"] == "REFUNDED"
+    assert body["data"]["refund_amount"] == int(total * 0.8), "退款应为票面价 80%"
+
+
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1004")
+def test_flight_search_missing_required_field(flight_api):
+    """TC-1004 P1 缺少必填参数 dep_date 返回 1001。"""
+    status, body = flight_api.search(dep_city="上海", arr_city="北京")
+    assert status == 400, "HTTP 状态码应 400，实际 {}".format(status)
+    assert body["code"] == 1001, "业务码应 1001，实际 {}".format(body["code"])
+    assert body["data"] is None
+
+
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1005")
+def test_flight_search_invalid_date_format(flight_api):
+    """TC-1005 P1 日期格式错误返回 1001。"""
+    status, body = flight_api.search("上海", "北京", "2026/12/20")
+    assert status == 400 and body["code"] == 1001, "日期格式错误应报 1001，实际 {}/{}".format(status, body)
+
+
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1006")
+def test_flight_create_order_flight_not_found(flight_api):
+    """TC-1006 P1 航班不存在返回 404/1002。"""
+    status, body = flight_api.create_order("XX9999", "ECONOMY", [PASSENGER], MOBILE)
+    assert status == 404, "HTTP 状态码应 404，实际 {}".format(status)
+    assert body["code"] == 1002, "业务码应 1002，实际 {}".format(body["code"])
+
+
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1007")
+def test_flight_create_order_no_seats_left(flight_api):
+    """TC-1007 P1 余票不足（CA1832 经济舱 seats_left=0）返回 409/2003。"""
+    status, body = flight_api.create_order("CA1832", "ECONOMY", [PASSENGER], MOBILE)
+    assert status == 409, "HTTP 状态码应 409，实际 {}".format(status)
+    assert body["code"] == 2003, "业务码应 2003，实际 {}".format(body["code"])
+
+
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1008")
+def test_flight_create_order_invalid_id_card(flight_api):
+    """TC-1008 P1 证件号格式非法返回 1001。"""
+    bad = {"name": "张三", "id_card": "123"}
+    status, body = flight_api.create_order("MU5101", "ECONOMY", [bad], MOBILE)
+    assert status == 400 and body["code"] == 1001, "证件号非法应报 1001，实际 {}/{}".format(status, body)
+
+
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1009")
+def test_flight_refund_twice_rejected(flight_api):
+    """TC-1009 P1 重复退票返回 409/2002。"""
+    _, body = flight_api.create_order("MU5101", "ECONOMY", [PASSENGER], MOBILE)
+    order_no = body["data"]["order_no"]
+    flight_api.pay(order_no)
+    flight_api.refund(order_no)
+
+    status, body = flight_api.refund(order_no)
+    assert status == 409, "HTTP 状态码应 409，实际 {}".format(status)
+    assert body["code"] == 2002, "业务码应 2002，实际 {}".format(body["code"])
+
+
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1010")
+def test_flight_pay_twice_rejected(flight_api):
+    """TC-1010 P1 已出票订单重复支付返回 409/2002。"""
+    _, body = flight_api.create_order("MU5101", "ECONOMY", [PASSENGER], MOBILE)
+    order_no = body["data"]["order_no"]
+    flight_api.pay(order_no)
+
+    status, body = flight_api.pay(order_no)
+    assert status == 409 and body["code"] == 2002, "重复支付应报 2002，实际 {}/{}".format(status, body)
+
+
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1011")
+def test_flight_pay_insufficient_balance(flight_api, admin_api):
+    """TC-1011 P1 余额不足返回 409/3001（admin 造数将余额置 100）。"""
+    admin_api.set_balance(100)
+    _, body = flight_api.create_order("MU5101", "ECONOMY", [PASSENGER], MOBILE)
+    order_no = body["data"]["order_no"]
+
+    status, body = flight_api.pay(order_no)
+    assert status == 409, "HTTP 状态码应 409，实际 {}".format(status)
+    assert body["code"] == 3001, "业务码应 3001，实际 {}".format(body["code"])
