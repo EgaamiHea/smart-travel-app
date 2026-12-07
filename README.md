@@ -3,7 +3,7 @@
 [![CI](https://github.com/EgaamiHea/smart-travel-app/actions/workflows/ci.yml/badge.svg)](https://github.com/EgaamiHea/smart-travel-app/actions)
 [![Allure Report](https://img.shields.io/badge/Allure-Report-brightgreen)](https://egaamihea.github.io/smart-travel-app/)
 
-一站式旅行平台（学习项目）：参考携程旅行等产品的公开产品形态做学习复刻，覆盖机票、酒店、门票玩乐三大业务域，并内置 AI 行程助手智能体。项目包含 Flutter 客户端（Web + Android 双端）、Flask 契约化 Mock 后端与 pytest + Playwright 自动化测试工程。
+一站式旅行平台（学习项目）：参考主流 OTA（在线旅行平台）的公开业务模式，覆盖机票、酒店、门票玩乐三大业务域，并内置 AI 行程助手智能体。项目包含 Flutter 客户端（Web + Android 双端）、Flask 契约化 Mock 后端与 pytest + Playwright 自动化测试工程。
 
 ## 一、项目定位
 
@@ -101,6 +101,9 @@ backend 以 mock 模式启动（不注入 DEEPSEEK_API_KEY）以保证断言确�
 > （首次启用需在仓库 Settings → Pages → Source 选择 `gh-pages` 分支；
 > 本地查看：`allure serve allure-results`）
 
-## 七、声明
+## 七、声明（Disclaimer）
 
-本项目为学习用途的产品形态复刻，参考携程旅行等公开产品功能；代码、命名与品牌无关，不包含任何真实业务数据。
+- 本项目为**个人学习与技术练习项目**，用于练习全栈开发与测试工程化（pytest / Playwright / Allure / CI/CD），**不用于任何商业用途**。
+- 产品形态**参考主流 OTA（在线旅行平台）的公开业务模式**，与携程旅行（Ctrip / Trip.com）及其关联公司**无任何关联**，非其官方产品，也未获其授权、赞助或认可。
+- 本项目**不包含**上述平台的任何代码、数据、图片、素材或商标，所有界面均由自行编写代码实现。
+- 项目内所有数据（航班、酒店、景点、订单、用户等）均为 **Mock 虚构数据**，与任何真实企业、个人及业务无关。

@@ -1,4 +1,4 @@
-# 携程旅行 C 端 CI：Mock 后端 + Flutter Web 构建 + 接口/UI 自动化 + Allure 报告发布 Pages
+# 旅行平台 C 端 CI：Mock 后端 + Flutter Web 构建 + 接口/UI 自动化 + Allure 报告发布 Pages
 # 报告地址：https://egaamihea.github.io/smart-travel-app/
 name: CI
 
