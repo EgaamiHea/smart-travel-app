@@ -14,6 +14,30 @@ from apis.ticket_api import TicketApi
 from config.settings import settings
 
 
+def pytest_addoption(parser):
+    """注册 --tier 选项：按用例等级（smoke/core/full）过滤收集。"""
+    parser.addoption(
+        "--tier", action="store", default=None,
+        help="只运行指定等级用例：smoke / core / full",
+    )
+
+
+def pytest_collection_modifyitems(config, items):
+    """按 @pytest.mark.tier(等级) 过滤用例（如 --tier smoke 只留冒烟）。"""
+    tier = config.getoption("--tier")
+    if not tier:
+        return
+    selected = [
+        item for item in items
+        if any(m.name == "tier" and tier in m.args
+               for m in item.iter_markers())
+    ]
+    deselected = [item for item in items if item not in selected]
+    if deselected:
+        config.hook.pytest_deselected(items=deselected)
+    items[:] = selected
+
+
 @pytest.fixture(scope="session")
 def _playwright():
     """会话级 playwright 实例，所有 request context 共享（Sync API 不允许多个实例）。"""
