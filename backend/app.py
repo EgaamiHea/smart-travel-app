@@ -22,6 +22,19 @@ def create_app():
     app.register_blueprint(ticket_bp)
     app.register_blueprint(ai_bp)
 
+    @app.after_request
+    def allow_cors(resp):
+        """Flutter Web 跨端口访问 Mock 后端所需（开发/测试环境放行）。"""
+        resp.headers["Access-Control-Allow-Origin"] = "*"
+        resp.headers["Access-Control-Allow-Methods"] = "GET,POST,OPTIONS"
+        resp.headers["Access-Control-Allow-Headers"] = "Content-Type,Authorization"
+        return resp
+
+    @app.route("/api/<path:path>", methods=["OPTIONS"])
+    @app.route("/<path:path>", methods=["OPTIONS"])
+    def preflight(path):
+        return ok({"message": "preflight ok"})
+
     @app.route("/healthz")
     def healthz():
         return ok({"status": "UP"})
