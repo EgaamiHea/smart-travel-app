@@ -9,10 +9,18 @@ on:
     branches: [main]
   workflow_dispatch: {}
 
+# 新 push 取消同分支旧 run，避免两个 run 并发抢写 gh-pages 分支
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test-and-report:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # 新仓库 GITHUB_TOKEN 默认只读；发布 Allure 报告需写 gh-pages 分支
+    permissions:
+      contents: write
     env:
       # 测试环境约定：backend 以 mock 模式启动（不注入 DEEPSEEK_API_KEY），断言确定性输出
       BASE_URL: http://127.0.0.1:8000
