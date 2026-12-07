@@ -36,14 +36,14 @@ class FlightPage(BasePage):
 
     def search_with(self, dep_city, arr_city, date):
         """按指定城市对与日期搜索。"""
-        self._dep_box.fill(dep_city)
-        self._arr_box.fill(arr_city)
-        self._date_box.fill(date)
+        self._set_field(self._dep_box, dep_city)
+        self._set_field(self._arr_box, arr_city)
+        self._set_field(self._date_box, date)
         self.search()
 
     def fill_id_card(self, id_card):
-        """修改乘机人证件号（用于非法证件号异常用例）。"""
-        self._id_card_box.fill(id_card)
+        """修改乘机人证件号（键盘方案，fill 对 Flutter 语义输入框会偶发丢值）。"""
+        self._set_field(self._id_card_box, id_card)
 
     def click_order_mu5101(self):
         """仅点击 MU5101 经济舱订舱按钮（不等待结果，供异常用例断言拦截提示）。"""
