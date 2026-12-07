@@ -1,5 +1,8 @@
 # smart-travel-app
 
+[![CI](https://github.com/EgaamiHea/smart-travel-app/actions/workflows/ci.yml/badge.svg)](https://github.com/EgaamiHea/smart-travel-app/actions)
+[![Allure Report](https://img.shields.io/badge/Allure-Report-brightgreen)](https://egaamihea.github.io/smart-travel-app/)
+
 一站式旅行平台（学习项目）：参考携程旅行等产品的公开产品形态做学习复刻，覆盖机票、酒店、门票玩乐三大业务域，并内置 AI 行程助手智能体。项目包含 Flutter 客户端（Web + Android 双端）、Flask 契约化 Mock 后端与 pytest + Playwright 自动化测试工程。
 
 ## 一、项目定位
@@ -91,8 +94,12 @@ backend 以 mock 模式启动（不注入 DEEPSEEK_API_KEY）以保证断言确�
 - [x] M1 契约基线 + Mock 后端 + 接口自动化
 - [x] M2 Flutter 客户端核心页面
 - [x] M3 AI 智能体（行程助手 + AI 辅助测试）
-- [x] M4 Web UI 自动化
-- [ ] M5 CI 流水线接入
+- [x] M4 自动化测试（接口 29 用例 + Web UI 10 用例全绿）
+- [x] M5 CI 流水线接入（GitHub Actions：构建 + 全量测试 + Allure 报告发布 Pages）
+
+> Allure 测试报告：https://egaamihea.github.io/smart-travel-app/
+> （首次启用需在仓库 Settings → Pages → Source 选择 `gh-pages` 分支；
+> 本地查看：`allure serve allure-results`）
 
 ## 七、声明
 

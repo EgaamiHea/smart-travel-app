@@ -37,10 +37,10 @@ class AiPage(BasePage):
         """清空需求后生成，应被参数校验拦截（异常用例）。
 
         Flutter 语义输入框 fill("") 清空不生效，用键盘全选删除模拟真实清空
-        （macOS 全选快捷键为 Meta+a）。
+        （全选键随平台：macOS Meta+a / Linux CI Control+a）。
         """
         self._query_box.click()
-        self.page.keyboard.press("Meta+a")
+        self.page.keyboard.press(self._SELECT_ALL)
         self.page.keyboard.press("Backspace")
         self._plan_btn.click()
         self.expect_error("query 必填")

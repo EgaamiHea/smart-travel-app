@@ -1,0 +1,90 @@
+# 携程旅行 C 端 CI：Mock 后端 + Flutter Web 构建 + 接口/UI 自动化 + Allure 报告发布 Pages
+# 报告地址：https://egaamihea.github.io/smart-travel-app/
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  test-and-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # 测试环境约定：backend 以 mock 模式启动（不注入 DEEPSEEK_API_KEY），断言确定性输出
+      BASE_URL: http://127.0.0.1:8000
+      API_TOKEN: dev-token
+      UI_BASE_URL: http://127.0.0.1:8080
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install chromium --with-deps
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          # 与本地开发环境锁定同一版本，避免语义树行为漂移
+          flutter-version: "3.50.2"
+          channel: stable
+          cache: true
+
+      - name: Build Flutter Web
+        working-directory: app
+        run: flutter build web --release
+
+      - name: Start mock backend
+        run: |
+          nohup python -m backend.app > /tmp/backend.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/healthz > /dev/null && break
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:8000/healthz
+          cat /tmp/backend.log || true
+
+      - name: Start static server
+        run: |
+          nohup python -m http.server 8080 --bind 127.0.0.1 \
+            --directory app/build/web > /tmp/http.log 2>&1 &
+          sleep 2
+
+      - name: Run API + UI tests
+        run: python -m pytest tests -v --alluredir=allure-results
+
+      - name: Load Allure history
+        uses: actions/checkout@v4
+        if: always()
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      - name: Build Allure report
+        uses: simple-elf/allure-report-action@master
+        if: always()
+        with:
+          gh_pages: gh-pages
+          allure_history: allure-history
+          allure_results: allure-results
+
+      - name: Publish report to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        if: always()
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: allure-history
+          keep_files: true

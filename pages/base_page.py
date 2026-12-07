@@ -8,6 +8,7 @@
 TabBar 可见后才可交互。
 """
 import re
+import sys
 
 from playwright.sync_api import Page, expect
 
@@ -18,6 +19,9 @@ _SEMANTICS_TIMEOUT_MS = 60_000
 
 
 class BasePage(object):
+    # 全选快捷键随平台变化：macOS 为 Meta+a，Linux（GitHub Actions CI）为 Control+a
+    _SELECT_ALL = "Meta+a" if sys.platform == "darwin" else "Control+a"
+
     def __init__(self, page: Page):
         self.page = page
 
