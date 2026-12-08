@@ -1,5 +1,6 @@
 allure-pytest==2.13.5
 flask==3.0.3
+locust==2.34.0
 playwright==1.48.0
 pytest==8.3.4
 python-dotenv==1.0.1
