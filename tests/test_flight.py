@@ -187,3 +187,32 @@ def test_flight_change_pending_payment_rejected(flight_api):
     status, body = flight_api.change(order_no, "HO1251")
     assert status == 409, "HTTP 状态码应 409，实际 {}".format(status)
     assert body["code"] == 2002, "业务码应 2002，实际 {}".format(body["code"])
+
+
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1012")
+def test_flight_search_bad_date_format_rejected(flight_api):
+    """TC-1012 P1 日期值越界（格式合法但月份/日非法，区别于 TC-1005 的格式错误）返回 1001。"""
+    status, body = flight_api.search("上海", "北京", "2026-13-45")
+    assert status == 400, "HTTP 状态码应 400，实际 {}".format(status)
+    assert body["code"] == 1001, "业务码应 1001，实际 {}".format(body["code"])
+    assert body["data"] is None, "错误响应 data 应为 None，实际 {}".format(body["data"])
+
+
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1013")
+def test_flight_create_order_stock_depleted_after_sequential_orders(flight_api):
+    """TC-1013 P1 库存扣减：CA1832 商务舱仅 4 座，连下 4 单后第 5 单应 409/2003。
+
+    设计意图：逐单下单能暴露「下单不扣库存」类缺陷（单笔订单多人无法发现累积未扣减）。
+    """
+    for i in range(4):
+        status, body = flight_api.create_order("CA1832", "BUSINESS", [PASSENGER], MOBILE)
+        assert status == 200 and body["code"] == 0, \
+            "第 {} 单应成功（基线库存 4 座），实际 {}/{}".format(i + 1, status, body)
+
+    status, body = flight_api.create_order("CA1832", "BUSINESS", [PASSENGER], MOBILE)
+    assert status == 409, \
+        "库存耗尽后第 5 单应被拒 409，实际 {}——期望库存不足但下单成功".format(status)
+    assert body["code"] == 2003, \
+        "业务码应 2003（余票不足），实际 {}".format(body["code"])
