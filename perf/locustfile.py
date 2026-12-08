@@ -5,6 +5,7 @@
 - 只读检索（权重 5）：机票 / 酒店 / 门票三域搜索轮询
 - 只读查询（权重 3）：健康检查 + 账户余额
 - 写闭环（权重 2）：机票 搜索→下单→支付→退票（退票归还库存，数据自洽可长跑）
+- 酒店写闭环（权重 1）：酒店 搜索→详情→下单→支付→退订（退订归还库存与金额）
 
 运行方式：
     GUI 调试：  locust -f perf/locustfile.py --host http://127.0.0.1:8000
@@ -34,6 +35,11 @@ _ORDER_BODY = {
     "cabin": "ECONOMY",
     "passengers": [{"name": "压测乘客", "id_card": "310101199001011234"}],
     "contact_mobile": "13800138000",
+}
+# 酒店写闭环固定入参（房型 id 运行时从详情接口取）
+_HOTEL_ORDER = {
+    "check_in": "2026-12-20", "check_out": "2026-12-21",
+    "guest_name": "压测住客", "contact_mobile": "13800138000", "rooms": 1,
 }
 
 
@@ -127,3 +133,49 @@ class TravelUser(HttpUser):
             name="POST /api/flight/orders/{order_no}/refund",
         ) as r:
             _check(r, "机票退票")
+
+    @task(1)
+    def hotel_order_loop(self):
+        """酒店写闭环：搜索→详情→下单→支付→退订（退订归还库存与金额，可长跑）。"""
+        # 搜索拿酒店 id
+        with self.client.post(
+            "/api/hotel/search", json=_HOTEL_SEARCH, headers=HEADERS,
+            catch_response=True, name="POST /api/hotel/search",
+        ) as r:
+            hotels = _check(r, "酒店搜索") or []
+        if not hotels:
+            return
+        hotel_id = hotels[0]["hotel_id"]
+        # 详情拿房型 id（搜索响应不含房型列表）
+        with self.client.get(
+            f"/api/hotel/{hotel_id}", headers=HEADERS,
+            catch_response=True, name="GET /api/hotel/{hotel_id}",
+        ) as r:
+            detail = _check(r, "酒店详情") or {}
+        rooms = detail.get("rooms") or []
+        if not rooms:
+            return
+        order_body = dict(_HOTEL_ORDER, hotel_id=hotel_id, room_id=rooms[0]["room_id"])
+        # 下单
+        with self.client.post(
+            "/api/hotel/orders", json=order_body, headers=HEADERS,
+            catch_response=True, name="POST /api/hotel/orders",
+        ) as r:
+            data = _check(r, "酒店下单")
+        order_no = (data or {}).get("order_no")
+        if not order_no:
+            return
+        # 支付（PENDING_PAYMENT -> CONFIRMED）
+        with self.client.post(
+            f"/api/hotel/orders/{order_no}/pay", json={"pay_method": "BALANCE"},
+            headers=HEADERS, catch_response=True,
+            name="POST /api/hotel/orders/{order_no}/pay",
+        ) as r:
+            _check(r, "酒店支付")
+        # 退订（仅 CONFIRMED 可退；入住前 24h 以上全退，归还库存与金额）
+        with self.client.post(
+            f"/api/hotel/orders/{order_no}/cancel", json={},
+            headers=HEADERS, catch_response=True,
+            name="POST /api/hotel/orders/{order_no}/cancel",
+        ) as r:
+            _check(r, "酒店退订")
