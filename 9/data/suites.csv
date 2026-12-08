@@ -1,0 +1,80 @@
+"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
+"TC-1201 P0 商品搜索成功：上海返回 3 个商品。","5","test_ticket_search_returns_products","tests","2026-12-08","passed","2026-12-08","","test_ticket","",""
+"TC-1003 P0 退票：已出票订单退款金额为票面价 80%。","15","test_flight_refund_returns_80_percent","tests","2026-12-08","passed","2026-12-08","","test_flight","",""
+"TC-1008 P1 证件号格式非法返回 1001。","5","test_flight_create_order_invalid_id_card","tests","2026-12-08","passed","2026-12-08","","test_flight","",""
+"TC-1001 P0 机票搜索成功：返回上海→北京航班且按出发时间升序。","10","test_flight_search_returns_sorted_flights","tests","2026-12-08","passed","2026-12-08","","test_flight","",""
+"TC-1006 P1 航班不存在返回 404/1002。","4","test_flight_create_order_flight_not_found","tests","2026-12-08","passed","2026-12-08","","test_flight","",""
+"TC-1402 P1 错误 Token 返回 HTTP 401。","5","test_api_rejects_request_with_wrong_token","tests","2026-12-08","passed","2026-12-08","","test_auth","",""
+"TC-1503 机票下单_证件号非法_参数校验拦截 (P1)。
+
+    前置：乘机人证件号改为非法值（""123""）。
+    断言：下单失败，提示「证件号格式错误」。
+    ","2422","test_flight_order_invalid_id_card_blocked","tests.ui","2026-12-08","passed","2026-12-08","","test_ui_flight","",""
+"TC-1007 P1 余票不足（CA1832 经济舱 seats_left=0）返回 409/2003。","5","test_flight_create_order_no_seats_left","tests","2026-12-08","passed","2026-12-08","","test_flight","",""
+"TC-1002 P0 主链路：下单→支付→出票，票号数量=乘机人数。","16","test_flight_create_pay_issue_main_flow","tests","2026-12-08","passed","2026-12-08","","test_flight","",""
+"TC-1206 P1 库存不足（admin 造数将库存置 2，购买 3）返回 409/1203。","9","test_ticket_create_order_stock_exhausted","tests","2026-12-08","passed","2026-12-08","","test_ticket","",""
+"TC-1107 P1 非 COMPLETED 订单点评返回 409/2002。","14","test_hotel_review_rejected_when_not_completed","tests","2026-12-08","passed","2026-12-08","","test_hotel","",""
+"TC-1202 P0 主链路：下单→支付→出票，票码数量=数量。","10","test_ticket_create_pay_issue_main_flow","tests","2026-12-08","passed","2026-12-08","","test_ticket","",""
+"TC-1101 P0 酒店搜索成功：返回上海酒店且按评分降序。","5","test_hotel_search_returns_rating_sorted","tests","2026-12-08","passed","2026-12-08","","test_hotel","",""
+"TC-1301 P0 行程规划：mock 模式返回天数对应的行程结构。","12","test_ai_plan_mock_mode_returns_itinerary","tests","2026-12-08","passed","2026-12-08","","test_ai","",""
+"TC-1302 P1 query 缺失返回 1001。","5","test_ai_plan_missing_query","tests","2026-12-08","passed","2026-12-08","","test_ai","",""
+"TC-1103 P0 退订：入住前 24h 以上全额退款。","14","test_hotel_cancel_full_refund_before_24h","tests","2026-12-08","passed","2026-12-08","","test_hotel","",""
+"TC-1009 P1 重复退票返回 409/2002。","19","test_flight_refund_twice_rejected","tests","2026-12-08","passed","2026-12-08","","test_flight","",""
+"TC-1532 AI助手_需求为空_参数校验拦截 (P1)。
+
+    前置：清空「旅行需求」输入框。
+    断言：提示「query 必填」，无行程卡片生成。
+    ","2120","test_ai_plan_empty_query_blocked","tests.ui","2026-12-08","passed","2026-12-08","","test_ui_ai","",""
+"TC-1521 门票搜索_默认上海_展示门票列表 (P0)。
+
+    前置：Mock 造数含上海 3 个门票商品（迪士尼/夜游一日游/马戏城）。
+    断言：列表标题「门票列表（3）」。
+    ","1921","test_ticket_search_default_shanghai_shows_list","tests.ui","2026-12-08","passed","2026-12-08","","test_ui_ticket","",""
+"TC-1011 P1 余额不足返回 409/3001（admin 造数将余额置 100）。","14","test_flight_pay_insufficient_balance","tests","2026-12-08","passed","2026-12-08","","test_flight","",""
+"TC-1106 P1 星级过滤：FIVE 只返回五星酒店。","5","test_hotel_search_filter_by_star","tests","2026-12-08","passed","2026-12-08","","test_hotel","",""
+"TC-1401 P0 未携带 Token 返回 HTTP 401。","5","test_api_rejects_request_without_token","tests","2026-12-08","passed","2026-12-08","","test_auth","",""
+"TC-1502 机票下单支付退票_全链路_状态流转正确 (P0)。
+
+    前置：Mock 造数 MU5101 经济舱有票（680 元），账户余额充足。
+    断言：下单成功 → 支付成功 ISSUED → 退票成功（退款 544 = 680×0.8）。
+    ","3255","test_flight_order_pay_refund_full_chain","tests.ui","2026-12-08","passed","2026-12-08","","test_ui_flight","",""
+"TC-1501 机票搜索_默认上海北京_展示航班列表 (P0)。
+
+    前置：Mock 造数含上海→北京 2 条航线（MU5101/CA1832）。
+    断言：列表标题「航班列表（2）」，且 MU5101 卡片可见。
+    ","1857","test_flight_search_default_route_shows_list","tests.ui","2026-12-08","passed","2026-12-08","","test_ui_flight","",""
+"TC-1105 P1 房型库存不足（H003 库存 12，连续预订至超售）返回 1103。","13","test_hotel_create_order_room_stock_exhausted","tests","2026-12-08","passed","2026-12-08","","test_hotel","",""
+"TC-1511 酒店搜索_默认上海_展示酒店列表 (P0)。
+
+    前置：Mock 造数含上海 3 家酒店（外滩悦居/虹桥商务/浦东家庭）。
+    断言：列表标题「酒店列表（3）」。
+    ","2293","test_hotel_search_default_shanghai_shows_list","tests.ui","2026-12-08","passed","2026-12-08","","test_ui_hotel","",""
+"TC-1522 门票购买支付退款_全链路_状态流转正确 (P0)。
+
+    前置：迪士尼门票库存 500，账户余额充足。
+    断言：下单成功（总价 575）→ 支付 ISSUED → 退款成功（575）。
+    ","3219","test_ticket_buy_pay_refund_full_chain","tests.ui","2026-12-08","passed","2026-12-08","","test_ui_ticket","",""
+"TC-1004 P1 缺少必填参数 dep_date 返回 1001。","5","test_flight_search_missing_required_field","tests","2026-12-08","passed","2026-12-08","","test_flight","",""
+"TC-1102 P0 主链路：下单→支付→确认，金额=单价×晚数。","16","test_hotel_create_pay_confirm_main_flow","tests","2026-12-08","passed","2026-12-08","","test_hotel","",""
+"TC-1005 P1 日期格式错误返回 1001。","5","test_flight_search_invalid_date_format","tests","2026-12-08","passed","2026-12-08","","test_flight","",""
+"TC-1204 P1 数量超上限（21）返回 1001。","5","test_ticket_create_order_quantity_exceeded","tests","2026-12-08","passed","2026-12-08","","test_ticket","",""
+"TC-1010 P1 已出票订单重复支付返回 409/2002。","14","test_flight_pay_twice_rejected","tests","2026-12-08","passed","2026-12-08","","test_flight","",""
+"TC-1531 AI助手_mock模式_生成行程 (P0)。
+
+    前置：backend 以 mock 模式启动（不注入 DEEPSEEK_API_KEY），默认需求上海 3 天。
+    断言：模式徽标「模式：mock」，首尾两日行程卡片可见。
+    ","2515","test_ai_plan_mock_mode_generates_itinerary","tests.ui","2026-12-08","passed","2026-12-08","","test_ui_ai","",""
+"TC-1513 酒店入住_未支付订单_状态机拦截 (P1)。
+
+    前置：仅下单（PENDING_PAYMENT），不支付。
+    断言：点「入住」被拦截，提示「订单状态不允许入住完成」。
+    ","2879","test_hotel_checkout_without_pay_blocked","tests.ui","2026-12-08","passed","2026-12-08","","test_ui_hotel","",""
+"TC-1512 酒店预订支付入住点评_全链路_状态流转正确 (P0)。
+
+    前置：外滩悦居房型有库存，账户余额充足。
+    断言：下单成功（先查房型）→ 支付 CONFIRMED → 入住 COMPLETED → 点评成功。
+    ","3440","test_hotel_order_pay_checkout_review_full_chain","tests.ui","2026-12-08","passed","2026-12-08","","test_ui_hotel","",""
+"TC-1203 P0 退款：游玩日前 48h 以上全额退款。","15","test_ticket_refund_full_before_48h","tests","2026-12-08","passed","2026-12-08","","test_ticket","",""
+"TC-1104 P1 check_out 不晚于 check_in 返回 1001。","5","test_hotel_search_checkout_not_after_checkin","tests","2026-12-08","passed","2026-12-08","","test_hotel","",""
+"TC-1205 P1 商品不存在返回 404/1202。","5","test_ticket_create_order_product_not_found","tests","2026-12-08","passed","2026-12-08","","test_ticket","",""
+"TC-1303 P1 days 越界（10）回落默认 3 天。","5","test_ai_plan_days_out_of_range_falls_back","tests","2026-12-08","passed","2026-12-08","","test_ai","",""
