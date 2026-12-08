@@ -41,9 +41,18 @@ class BasePage(object):
         expect(tab).to_be_visible(timeout=_SEMANTICS_TIMEOUT_MS)
         tab.click()
 
+    def _focus_field(self, locator):
+        """点击并等到语义输入框真实聚焦。
+
+        CI 慢环境实测：click 返回时 Flutter 框架尚未把焦点交给内部输入框，
+        紧随的全选/键入会丢给页面（提交仍是默认值），故必须显式等 focused。
+        """
+        locator.click()
+        expect(locator).to_be_focused(timeout=5_000)
+
     def _clear_field(self, locator):
         """清空输入框：点击聚焦 → 全选 → Backspace（跨平台快捷键）。"""
-        locator.click()
+        self._focus_field(locator)
         self.page.keyboard.press(self._SELECT_ALL)
         self.page.keyboard.press("Backspace")
 
@@ -52,9 +61,10 @@ class BasePage(object):
 
         fill() 对 Flutter 语义输入框不可靠（时而生效时而不生效，实测约 20%
         概率丢值，导致提交旧值），必须用键盘方案：聚焦→全选删除→逐个键入。
+        type 每键间隔 30ms：慢环境下连发按键会被 Flutter 丢键造成输入不完整。
         """
         self._clear_field(locator)
-        self.page.keyboard.type(value)
+        self.page.keyboard.type(value, delay=30)
 
     def _sem(self, text: str):
         """按语义文本匹配节点，兼容两类 Flutter 语义 DOM：
