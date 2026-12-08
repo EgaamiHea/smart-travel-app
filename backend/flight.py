@@ -173,3 +173,58 @@ def refund(order_no):
     if c is not None:
         c["seats_left"] += len(order["passengers"])
     return ok({"order_no": order_no, "status": "REFUNDED", "refund_amount": order["refund_amount"]})
+
+
+@bp.route("/orders/<order_no>/change", methods=["POST"])
+@require_token
+def change(order_no):
+    """机票改签（契约 v0.2 第 6 节）：ISSUED 可改，差价多退少补。"""
+    order = store.orders.get(order_no)
+    if order is None or order["type"] != "FLIGHT":
+        return err(2001, "订单不存在", http=404)
+    if order["status"] != "ISSUED":
+        return err(2002, "订单状态不允许改签", http=409)
+
+    body = get_body() or {}
+    new_flight_no = body.get("new_flight_no")
+    if not new_flight_no:
+        return err(1001, "new_flight_no 必填")
+    new_flight = _find_flight(new_flight_no)
+    if new_flight is None:
+        return err(1002, "航班不存在", http=404)
+
+    new_cabin = body.get("new_cabin") or order["cabin"]
+    if new_cabin not in ("ECONOMY", "BUSINESS", "FIRST"):
+        return err(1001, "new_cabin 取值非法")
+    c_new = _find_cabin(new_flight, new_cabin)
+    if c_new is None:
+        return err(1002, "该航班无此舱位", http=404)
+
+    n = len(order["passengers"])
+    if c_new["seats_left"] < n:
+        return err(2003, "该航班该舱位余票不足", http=409)
+
+    price_diff = (c_new["price"] - order["unit_price"]) * n
+    if price_diff > 0:
+        if store.balance < price_diff:
+            return err(3001, "账户余额不足", http=409)
+        store.balance -= price_diff
+    elif price_diff < 0:
+        store.balance += -price_diff
+
+    # 原航班归还座位，目标航班扣减（同航班同舱位时加减相抵）
+    old_flight = _find_flight(order["flight_no"])
+    c_old = _find_cabin(old_flight, order["cabin"]) if old_flight else None
+    if c_old is not None:
+        c_old["seats_left"] += n
+    c_new["seats_left"] -= n
+
+    order["flight_no"] = new_flight_no
+    order["cabin"] = new_cabin
+    order["unit_price"] = c_new["price"]
+    order["total_amount"] += price_diff
+    order["ticket_nos"] = ["{}-{}".format(order_no, i + 1) for i in range(n)]
+    return ok({
+        "order_no": order_no, "status": "ISSUED",
+        "new_flight_no": new_flight_no, "price_diff": price_diff,
+    })

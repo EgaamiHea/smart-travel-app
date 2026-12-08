@@ -143,3 +143,47 @@ def test_flight_pay_insufficient_balance(flight_api, admin_api):
     status, body = flight_api.pay(order_no)
     assert status == 409, "HTTP 状态码应 409，实际 {}".format(status)
     assert body["code"] == 3001, "业务码应 3001，实际 {}".format(body["code"])
+
+
+@pytest.mark.tier("smoke")
+@pytest.mark.trace(contract="travel-v0.2", req="TC-2001")
+def test_flight_change_lower_price_refunds_diff(flight_api):
+    """TC-2001 P0 改签成功：MU5101(680)→HO1251(520) 退差价 160，订单航班更新。"""
+    _, body = flight_api.create_order("MU5101", "ECONOMY", [PASSENGER], MOBILE)
+    order_no = body["data"]["order_no"]
+    flight_api.pay(order_no)
+
+    status, body = flight_api.change(order_no, "HO1251")
+    assert status == 200 and body["code"] == 0, "改签应成功，实际 {}/{}".format(status, body)
+    assert body["data"]["status"] == "ISSUED"
+    assert body["data"]["new_flight_no"] == "HO1251"
+    assert body["data"]["price_diff"] == -160, \
+        "低价改签应退差价 -160，实际 {}".format(body["data"]["price_diff"])
+
+    status, body = flight_api.detail(order_no)
+    assert body["data"]["flight_no"] == "HO1251", "订单航班应更新为目标航班"
+
+
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.2", req="TC-2002")
+def test_flight_change_no_seats_left(flight_api):
+    """TC-2002 P1 目标航班无座（CA1832 ECONOMY seats_left=0）改签返回 409/2003。"""
+    _, body = flight_api.create_order("MU5101", "ECONOMY", [PASSENGER], MOBILE)
+    order_no = body["data"]["order_no"]
+    flight_api.pay(order_no)
+
+    status, body = flight_api.change(order_no, "CA1832")
+    assert status == 409, "HTTP 状态码应 409，实际 {}".format(status)
+    assert body["code"] == 2003, "业务码应 2003，实际 {}".format(body["code"])
+
+
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.2", req="TC-2003")
+def test_flight_change_pending_payment_rejected(flight_api):
+    """TC-2003 P1 未支付订单改签返回 409/2002。"""
+    _, body = flight_api.create_order("MU5101", "ECONOMY", [PASSENGER], MOBILE)
+    order_no = body["data"]["order_no"]
+
+    status, body = flight_api.change(order_no, "HO1251")
+    assert status == 409, "HTTP 状态码应 409，实际 {}".format(status)
+    assert body["code"] == 2002, "业务码应 2002，实际 {}".format(body["code"])

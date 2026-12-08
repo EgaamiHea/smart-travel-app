@@ -34,3 +34,9 @@ class FlightApi(object):
 
     def refund(self, order_no):
         return self._client.post("/api/flight/orders/{}/refund".format(order_no), {})
+
+    def change(self, order_no, new_flight_no, new_cabin=None):
+        payload = {"new_flight_no": new_flight_no}
+        if new_cabin:
+            payload["new_cabin"] = new_cabin
+        return self._client.post("/api/flight/orders/{}/change".format(order_no), payload)
