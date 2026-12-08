@@ -15,6 +15,59 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # 快筛 job：只跑 tier=smoke（19 条），与全量 job 并行，约 3~4 分钟先给出反馈
+  # 不发布报告、不碰 gh-pages，与 test-and-report 无并发冲突
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE_URL: http://127.0.0.1:8000
+      API_TOKEN: dev-token
+      UI_BASE_URL: http://127.0.0.1:8080
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install chromium --with-deps
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.2"
+          channel: stable
+          cache: true
+
+      - name: Build Flutter Web
+        working-directory: app
+        run: flutter build web --release
+
+      - name: Start mock backend
+        run: |
+          nohup python -m backend.app > /tmp/backend.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/healthz > /dev/null && break
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:8000/healthz
+
+      - name: Start static server
+        run: |
+          nohup python -m http.server 8080 --bind 127.0.0.1 \
+            --directory app/build/web > /tmp/http.log 2>&1 &
+          sleep 2
+
+      - name: Run smoke tier
+        run: python -m pytest tests --tier smoke -q
+
   test-and-report:
     runs-on: ubuntu-latest
     timeout-minutes: 30
