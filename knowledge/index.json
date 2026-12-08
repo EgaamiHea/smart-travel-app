@@ -1,0 +1,30 @@
+{
+  "schema": "kb-index/v1",
+  "entries": [
+    {
+      "id": "ORDER-2026-0001",
+      "type": "incident",
+      "domain": "order-fulfilment",
+      "title": "example.com 改版移除 h1 导致冒烟断言整批失效",
+      "status": "closed",
+      "severity": "P2",
+      "owner": "order-qa",
+      "root_cause_class": "case-defect",
+      "occurred": "2026-11-20",
+      "due": "2026-11-27",
+      "file": "knowledge/incidents/2026/ORDER-2026-0001.md",
+      "feedback": {
+        "rules": [
+          "R-CASE-004"
+        ],
+        "cases": [
+          "tests/test_smoke.py"
+        ],
+        "gates": [
+          ".qoder/hooks/src/qa_hooks/hard_limits.py"
+        ]
+      },
+      "feedback_count": 3
+    }
+  ]
+}

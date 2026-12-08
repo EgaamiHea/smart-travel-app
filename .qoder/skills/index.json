@@ -1,0 +1,89 @@
+{
+  "schema": "skills-index/v1",
+  "entry": "domain-router",
+  "domains": [],
+  "routing": {
+    "domain-router": [
+      "coding-standard",
+      "test-case-generation"
+    ]
+  },
+  "skills": [
+    {
+      "name": "coding-standard",
+      "layer": "cross-cutting",
+      "domain": "",
+      "suite": "",
+      "path": ".qoder/skills/coding-standard",
+      "description": "项目 Python/pytest + Playwright 编码规范，含 Page Object 分层、命名、等待策略、断言规范、定位器优先级。当用户编写、修改、审查测试代码，或询问项目编码约定时使用。",
+      "keywords": [
+        "编码规范",
+        "Page Object",
+        "命名",
+        "断言",
+        "等待"
+      ],
+      "sub_skills": [],
+      "planned": [],
+      "rules": [],
+      "mcp_tools": [],
+      "budget": {
+        "max_context_tokens": "4000",
+        "max_files": "3"
+      }
+    },
+    {
+      "name": "test-case-generation",
+      "layer": "cross-cutting",
+      "domain": "",
+      "suite": "",
+      "path": ".qoder/skills/test-case-generation",
+      "description": "按项目固定 13 列用例模板生成接口与 UI 自动化测试用例，含优先级划分、前置条件、断言设计。当用户说\"生成用例\"\"写测试用例\"\"补用例\"\"按模板出用例\"\"设计测试场景\"时使用。",
+      "keywords": [
+        "用例模板",
+        "13列",
+        "优先级",
+        "测试场景",
+        "生成用例"
+      ],
+      "sub_skills": [],
+      "planned": [],
+      "rules": [],
+      "mcp_tools": [],
+      "budget": {
+        "max_context_tokens": "4000",
+        "max_files": "3"
+      }
+    },
+    {
+      "name": "domain-router",
+      "layer": "entry",
+      "domain": "",
+      "suite": "",
+      "path": ".qoder/skills/domain-router",
+      "description": "业务域测试的唯一入口。任何\"写用例/查失败/补覆盖/分析需求\"的任务都必须先经过本技能判定归属域，再分派到域入口技能。",
+      "keywords": [
+        "测试",
+        "用例",
+        "需求",
+        "回归",
+        "失败",
+        "覆盖"
+      ],
+      "sub_skills": [
+        "coding-standard",
+        "test-case-generation"
+      ],
+      "planned": [],
+      "rules": [
+        "rules/index.md",
+        "rules/common/case-quality.md"
+      ],
+      "mcp_tools": [],
+      "budget": {
+        "max_context_tokens": "8000",
+        "max_files": "5"
+      }
+    }
+  ]
+}

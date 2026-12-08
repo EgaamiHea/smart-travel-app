@@ -1,0 +1,1 @@
+"""tools 校验器自测。运行：python -m pytest tools/tests"""

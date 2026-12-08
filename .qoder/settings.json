@@ -1,0 +1,33 @@
+{
+  "$schema": "https://qoder.dev/schema/settings.json",
+  "project": "smart-travel-app",
+  "python": { "manager": "pip", "venv": ".venv" },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|SearchReplace",
+        "command": ".venv/bin/python -m qa_hooks.runner pre --json",
+        "description": "硬门禁：路径保护/凭据/用例元数据/hard-limits/依赖（R-ENG-005，本地=CI=Agent 同一实现）"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|SearchReplace",
+        "command": ".venv/bin/python -m qa_hooks.runner post",
+        "env": { "QA_HOOKS_METRICS": "artifacts/hooks.jsonl" },
+        "description": "埋点写 artifacts/hooks.jsonl，永不阻断（R-ENG-006）"
+      }
+    ],
+    "env": {
+      "PYTHONPATH": ".qoder/hooks/src"
+    }
+  },
+  "skills": { "entry": ".qoder/skills/domain-router/SKILL.md", "index": ".qoder/skills/index.json" },
+  "rules": { "index": ".qoder/rules/index.md", "loadOrder": ["common", "{domain}", "docs"] },
+  "agents": { "default": "case-author", "dir": ".qoder/agents" },
+  "plans": { "dir": ".qoder/plans/runs", "stateSchema": "ralph/v1" },
+  "permissions": {
+    "deny": ["rm -rf", "git push --force"],
+    "ask": [".qoder/rules/**", "framework/gates/**", "ci/**", "conftest.py", ".env*"]
+  }
+}

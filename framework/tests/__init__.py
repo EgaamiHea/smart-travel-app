@@ -1,0 +1,1 @@
+"""framework 自测：tier 过滤与门禁判定。运行：python -m pytest framework/tests"""

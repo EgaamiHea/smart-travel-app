@@ -1,0 +1,23 @@
+#!/bin/sh
+# qa-forge 硬门禁 pre-commit（本地 = CI = Agent 同一批钩子）
+# 接线：git config core.hooksPath .githooks
+# 退出码：0 放行 / 1 阻断 / 2 需人工确认（本脚本将 2 也视为阻断，人工确认走 --no-verify 需显式批准）
+
+# 钩子可能经 core.hooksPath 被其他仓库复用：以脚本自身位置定位真实仓库根，
+# 而不是 git rev-parse（那会指向调用方仓库）。
+HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(dirname "$HOOK_DIR")"
+PY="$ROOT/.venv/bin/python"
+[ -x "$PY" ] || PY=python3
+
+FILES=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$FILES" ] && exit 0
+
+# shellcheck disable=SC2086
+PYTHONPATH="$ROOT/.qoder/hooks/src" "$PY" -m qa_hooks.runner pre-commit $FILES
+code=$?
+if [ "$code" -ne 0 ]; then
+    echo "[qa-hooks] 提交被硬门禁拦截（退出码 ${code}）。修复后重试；确需豁免请人工评审。" >&2
+    exit 1
+fi
+exit 0
