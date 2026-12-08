@@ -3,6 +3,8 @@
 
 用例层零 locator：所有定位与可见性断言收敛在 Page Object 内（hard-limits 硬约束）。
 """
+import re
+
 import pytest
 
 from pages.flight_page import FlightPage
@@ -60,3 +62,18 @@ def test_flight_order_invalid_id_card_blocked(page):
     flight_page.fill_id_card("123")
     flight_page.click_order_mu5101()
     flight_page.expect_error("证件号格式错误")
+
+
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1504")
+def test_flight_search_no_result_shows_empty_state(page):
+    """TC-1504 机票搜索_不存在的航线_展示含城市名的空状态提示 (P1)。
+
+    前置：搜索拉萨→三亚（Mock 造数中无此航线，搜索结果为空数组）。
+    断言：展示「未找到 拉萨→三亚 的航班，请更换城市或日期重试」。
+    """
+    flight_page = FlightPage(page)
+    flight_page.open()
+    flight_page.search_no_result_route("拉萨", "三亚", "2026-12-20")
+    flight_page.expect_message(
+        re.compile("未找到 拉萨→三亚 的航班"), timeout_ms=10_000)

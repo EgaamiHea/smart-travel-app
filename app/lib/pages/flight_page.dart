@@ -22,6 +22,7 @@ class _FlightPageState extends State<FlightPage> {
   String _message = '';
   String _orderNo = '';
   bool _loading = false;
+  bool _searched = false;
 
   Future<void> _search() async {
     setState(() => _loading = true);
@@ -36,8 +37,10 @@ class _FlightPageState extends State<FlightPage> {
         // 契约：搜索响应 data 直接为航班数组（见 docs/api_flight_contract.md）
         _flights = (body['data'] ?? []) as List;
         _message = '';
+        _searched = true;
       } else {
         _flights = [];
+        _searched = false;
         _message = body['message'] ?? '搜索失败';
       }
     });
@@ -152,6 +155,14 @@ class _FlightPageState extends State<FlightPage> {
               ),
             );
           }),
+        ],
+        if (_searched && _flights.isEmpty) ...[
+          const SizedBox(height: 12),
+          Text(
+            '未找到 ${_depCtrl.text}→${_arrCtrl.text} 的航班，请更换城市或日期重试',
+            key: const Key('flight-empty'),
+            style: const TextStyle(color: Colors.grey),
+          ),
         ],
         if (_message.isNotEmpty) ...[
           const SizedBox(height: 12),

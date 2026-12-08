@@ -41,6 +41,13 @@ class FlightPage(BasePage):
         self._set_field(self._date_box, date)
         self.search()
 
+    def search_no_result_route(self, dep_city, arr_city, date):
+        """搜索无航班的城市对（不等待列表标题，空状态由调用方断言）。"""
+        self._set_field(self._dep_box, dep_city)
+        self._set_field(self._arr_box, arr_city)
+        self._set_field(self._date_box, date)
+        self._search_btn.click()
+
     def fill_id_card(self, id_card):
         """修改乘机人证件号（键盘方案，fill 对 Flutter 语义输入框会偶发丢值）。"""
         self._set_field(self._id_card_box, id_card)
