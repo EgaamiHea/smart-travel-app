@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Flask Mock 后端入口。
 
-启动：python backend/app.py（默认 127.0.0.1:8000，MOCK_PORT 可覆盖）
+启动：python -m backend.app（默认 127.0.0.1:8000，MOCK_PORT 可覆盖）
 """
 import os
 
