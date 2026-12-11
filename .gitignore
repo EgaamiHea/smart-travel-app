@@ -15,3 +15,6 @@ artifacts/
 
 # macOS
 .DS_Store
+
+# IDE（JetBrains/PyCharm 工程配置，个人环境不入库）
+.idea/
