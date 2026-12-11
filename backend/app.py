@@ -15,6 +15,38 @@ from .ticket import bp as ticket_bp
 from .ai_agent import ai_bp
 
 _DEBUG_API_LOG = os.environ.get("DEBUG_API_LOG") == "1"
+# 深度排障逃生开关：显式 DEBUG_API_LOG_FULL=1 才打印未脱敏原文，仅限本地、用完即关。
+_DEBUG_API_LOG_FULL = os.environ.get("DEBUG_API_LOG_FULL") == "1"
+
+# 调试日志中需脱敏的 PII 字段名（小写匹配）。
+_PII_KEYS = {"name", "passenger_name", "real_name", "mobile", "phone", "id_card", "idcard"}
+
+
+def _mask_value(key, value):
+    """按字段类型对单个 PII 值做掩码，保留可读前/后缀便于排查。"""
+    s = value if isinstance(value, str) else str(value)
+    k = key.lower()
+    if k in ("id_card", "idcard"):
+        return s[:6] + "*" * max(0, len(s) - 10) + s[-4:] if len(s) >= 11 else "*" * len(s)
+    if k in ("mobile", "phone"):
+        return s[:3] + "****" + s[-4:] if len(s) >= 8 else "*" * len(s)
+    # name 等：仅保留首字符
+    return s[0] + "*" * max(1, len(s) - 1) if s else s
+
+
+def _mask_pii(obj):
+    """递归复制并脱敏 dict/list 中的 PII 字段；不修改原对象，仅供打印。"""
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            if k.lower() in _PII_KEYS and isinstance(v, str):
+                out[k] = _mask_value(k, v)
+            else:
+                out[k] = _mask_pii(v)
+        return out
+    if isinstance(obj, list):
+        return [_mask_pii(x) for x in obj]
+    return obj
 
 
 def create_app():
@@ -35,13 +67,21 @@ def create_app():
     if _DEBUG_API_LOG:
         @app.after_request
         def log_api(resp):
-            """仅调试：DEBUG_API_LOG=1 时打印 API 请求/响应。"""
+            """仅调试：DEBUG_API_LOG=1 时打印 API 请求/响应（PII 默认脱敏）。
+
+            深度排障需看原文时额外设 DEBUG_API_LOG_FULL=1，仅限本地、用完即关。
+            """
             from flask import request
             if request.path.startswith("/api/"):
                 print("[API] {} {}".format(request.method, request.path), flush=True)
+                if _DEBUG_API_LOG_FULL:
+                    body_in, body_out = request.get_json(silent=True), resp.get_json()
+                else:
+                    body_in = _mask_pii(request.get_json(silent=True))
+                    body_out = _mask_pii(resp.get_json())
                 if request.method == "POST":
-                    print("  请求体:", request.get_json(silent=True), flush=True)
-                print("  响应体:", resp.get_json(), flush=True)
+                    print("  请求体:", body_in, flush=True)
+                print("  响应体:", body_out, flush=True)
             return resp
 
     @app.route("/api/<path:path>", methods=["OPTIONS"])
