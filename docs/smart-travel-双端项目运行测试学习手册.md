@@ -299,8 +299,8 @@ for p in 8000 8001 8080 8090; do lsof -iTCP:$p -sTCP:LISTEN -t > /dev/null \
 | 单用例 | `.venv/bin/python -m pytest "tests/test_flight.py::test_flight_search_default_route" -q` |
 | 名字过滤 | `.venv/bin/python -m pytest tests -k "hotel" -q` |
 | 看用例清单不执行 | `.venv/bin/python -m pytest tests --collect-only -q` |
-| 生成 Allure 数据 | 附带 `--alluredir=allure-results`（pytest.ini 已默认带上） |
-| 看报告 | `allure serve allure-results` |
+| 生成 Allure 数据 | 附带 `--alluredir=artifacts/allure-results`（pytest.ini 已默认带上） |
+| 看报告 | `allure serve artifacts/allure-results` |
 
 > 铁律：永远用 `.venv/bin/python -m pytest`，不要裸 `pytest`（否则本地模块 apis/pages/config 导入失败）。
 
@@ -359,10 +359,10 @@ def test_booking_policy_check_over_daily_limit_rejected(page, approved_app):
 
 ```bash
 # 本地实时查看（自动开浏览器，Ctrl+C 停止）
-allure serve allure-results
+allure serve artifacts/allure-results
 
 # 或生成静态报告目录
-allure generate allure-results -o allure-report --clean
+allure generate artifacts/allure-results -o artifacts/allure-report --clean
 ```
 
 - CI 每次跑完自动发布公网版：`https://egaamihea.github.io/smart-travel-app/`、`https://egaamihea.github.io/smart-corporate-travel/`（首次需在仓库 Settings → Pages 选 gh-pages 分支）
@@ -519,7 +519,7 @@ Actions 页 → 左侧 CI → 右侧 **Run workflow** → 分支 main → Run。
 | Actions badge / 报告链接 404 | 仓库私有，匿名访问不可见 | 登录 GitHub 查看；Pages 开启后公网报告才可访问 |
 | 私有仓库如何确认 CI 成功 | badge/API 匿名查不到（返回 404） | 探测报告分支：`git ls-remote origin gh-pages`，有输出=CI 已成功发布过报告；无输出=失败或未跑完 |
 | CI 发布报 `src refspec gh-pages does not match any` | simple-elf action 在 allure-history 里留了 root 所属 `.git`，peaceiris 复制时分支被污染（commit 落 master） | 已弃用 peaceiris，改手写 git 发布脚本（先 `sudo rm -rf allure-history/.git` 再 clone/init gh-pages 后推送） |
-| `allure-results` 越来越大/报告混入旧数据 | 多次运行累积 | 重要演示前清空目录再跑：`rm -rf allure-results` |
+| `artifacts/allure-results` 越来越大/报告混入旧数据 | 多次运行累积 | 重要演示前清空目录再跑：`rm -rf artifacts/allure-results` |
 | CI 在 ubuntu 上全选无效 | Meta+a 是 macOS 键 | `BasePage._SELECT_ALL` 已按平台切换 Control+a |
 
 ---

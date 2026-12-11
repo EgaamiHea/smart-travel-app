@@ -105,7 +105,7 @@ backend 以 mock 模式启动（不注入 DEEPSEEK_API_KEY）以保证断言确�
 
 > Allure 测试报告：https://egaamihea.github.io/smart-travel-app/
 > （首次启用需在仓库 Settings → Pages → Source 选择 `gh-pages` 分支；
-> 本地查看：`allure serve allure-results`）
+> 本地查看：`allure serve artifacts/allure-results`）
 
 ## 七、声明（Disclaimer）
 

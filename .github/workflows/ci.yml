@@ -123,7 +123,7 @@ jobs:
           sleep 2
 
       - name: Run API + UI tests
-        run: python -m pytest tests -v --alluredir=allure-results
+        run: python -m pytest tests -v --alluredir=artifacts/allure-results
 
       - name: Load Allure history
         uses: actions/checkout@v4
@@ -139,7 +139,7 @@ jobs:
         with:
           gh_pages: gh-pages
           allure_history: allure-history
-          allure_results: allure-results
+          allure_results: artifacts/allure-results
 
       - name: Publish report to GitHub Pages
         if: always()
