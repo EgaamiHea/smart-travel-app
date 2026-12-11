@@ -7,12 +7,14 @@ import os
 
 from flask import Flask
 
-from .auth import ok, require_token
+from .auth import err, ok, require_token
 from .flight import bp as flight_bp
 from .hotel import bp as hotel_bp
 from .store import store
 from .ticket import bp as ticket_bp
 from .ai_agent import ai_bp
+
+_DEBUG_API_LOG = os.environ.get("DEBUG_API_LOG") == "1"
 
 
 def create_app():
@@ -29,6 +31,18 @@ def create_app():
         resp.headers["Access-Control-Allow-Methods"] = "GET,POST,OPTIONS"
         resp.headers["Access-Control-Allow-Headers"] = "Content-Type,Authorization"
         return resp
+
+    if _DEBUG_API_LOG:
+        @app.after_request
+        def log_api(resp):
+            """仅调试：DEBUG_API_LOG=1 时打印 API 请求/响应。"""
+            from flask import request
+            if request.path.startswith("/api/"):
+                print("[API] {} {}".format(request.method, request.path), flush=True)
+                if request.method == "POST":
+                    print("  请求体:", request.get_json(silent=True), flush=True)
+                print("  响应体:", resp.get_json(), flush=True)
+            return resp
 
     @app.route("/api/<path:path>", methods=["OPTIONS"])
     @app.route("/<path:path>", methods=["OPTIONS"])
