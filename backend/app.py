@@ -18,17 +18,23 @@ _DEBUG_API_LOG = os.environ.get("DEBUG_API_LOG") == "1"
 # 深度排障逃生开关：显式 DEBUG_API_LOG_FULL=1 才打印未脱敏原文，仅限本地、用完即关。
 _DEBUG_API_LOG_FULL = os.environ.get("DEBUG_API_LOG_FULL") == "1"
 
-# 调试日志中需脱敏的 PII 字段名（小写匹配）。
-_PII_KEYS = {"name", "passenger_name", "real_name", "mobile", "phone", "id_card", "idcard"}
+# 调试日志中需脱敏的 PII 字段名关键词（key 小写后包含任一 token 即脱敏，兼容 contact_mobile 等变体）。
+_PII_TOKENS = ("name", "mobile", "phone", "id_card", "idcard", "identity")
+
+
+def _is_pii(key):
+    """字段名是否命中 PII（子串匹配，宁可多脱敏不漏）。"""
+    k = key.lower()
+    return any(t in k for t in _PII_TOKENS)
 
 
 def _mask_value(key, value):
     """按字段类型对单个 PII 值做掩码，保留可读前/后缀便于排查。"""
     s = value if isinstance(value, str) else str(value)
     k = key.lower()
-    if k in ("id_card", "idcard"):
+    if "id_card" in k or "idcard" in k or "identity" in k:
         return s[:6] + "*" * max(0, len(s) - 10) + s[-4:] if len(s) >= 11 else "*" * len(s)
-    if k in ("mobile", "phone"):
+    if "mobile" in k or "phone" in k:
         return s[:3] + "****" + s[-4:] if len(s) >= 8 else "*" * len(s)
     # name 等：仅保留首字符
     return s[0] + "*" * max(1, len(s) - 1) if s else s
@@ -39,7 +45,7 @@ def _mask_pii(obj):
     if isinstance(obj, dict):
         out = {}
         for k, v in obj.items():
-            if k.lower() in _PII_KEYS and isinstance(v, str):
+            if _is_pii(k) and isinstance(v, str):
                 out[k] = _mask_value(k, v)
             else:
                 out[k] = _mask_pii(v)
