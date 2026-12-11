@@ -194,8 +194,9 @@ def test_flight_change_pending_payment_rejected(flight_api):
 def test_flight_search_bad_date_format_rejected(flight_api):
     """TC-1012 P1 日期值越界（格式合法但月份/日非法，区别于 TC-1005 的格式错误）返回 1001。"""
     status, body = flight_api.search("上海", "北京", "2026-13-45")
+    expected = 1001
     assert status == 400, "HTTP 状态码应 400，实际 {}".format(status)
-    assert body["code"] == 1001, "业务码应 1001，实际 {}".format(body["code"])
+    assert body["code"] == expected, "业务码应 {}，实际 {}".format(expected,body["code"])
     assert body["data"] is None, "错误响应 data 应为 None，实际 {}".format(body["data"])
 
 
