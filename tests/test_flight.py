@@ -217,3 +217,40 @@ def test_flight_create_order_stock_depleted_after_sequential_orders(flight_api):
         "库存耗尽后第 5 单应被拒 409，实际 {}——期望库存不足但下单成功".format(status)
     assert body["code"] == 2003, \
         "业务码应 2003（余票不足），实际 {}".format(body["code"])
+
+@pytest.mark.domain("travel")
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1014")
+def test_flight_pay_success(flight_api, admin_api):
+    """TC-1014 P1 支付成功：订单状态 PENDING_PAYMENT→ISSUED，余额精确扣减 680。
+
+    缺陷动机：只断言「支付返回 200」抓不到「支付不扣钱 / 不改订单状态」类缺陷，
+    故用双证据链（订单状态流转 + 余额变化量）替代单一返回值断言。
+    契约依据：MU5101 经济舱票价 680 元（travel-v0.1）。
+    """
+    # 步骤1 造数：余额绝对赋值 1000（幂等），再查回验证造数生效
+    status, body = admin_api.set_balance(1000)
+    assert status == 200 and body["code"] == 0, "造数应成功，实际 {}/{}".format(status, body)
+    status, body = admin_api.get_balance()
+    assert body["data"]["balance"] == 1000, "造数后余额应 1000，实际 {}".format(body["data"]["balance"])
+
+    # 步骤2 触发下单：MU5101 经济舱 1 人（票价 680），取订单号
+    status, body = flight_api.create_order("MU5101", "ECONOMY", [PASSENGER], MOBILE)
+    assert status == 200 and body["code"] == 0, "下单应成功，实际 {}/{}".format(status, body)
+    order_no = body["data"]["order_no"]
+
+    # 步骤3 定格起点：下单后、支付前状态应为 PENDING_PAYMENT，与步骤5的 ISSUED 构成状态流转证据链
+    status, body = flight_api.detail(order_no)
+    assert body["data"]["status"] == "PENDING_PAYMENT", "订单状态应更新为 PENDING_PAYMENT——实际 {}".format(body["data"]["status"])
+
+    # 步骤4 触发支付：BALANCE 为 pay() 默认支付方式（扣账户余额）
+    status, body = flight_api.pay(order_no)
+    assert status == 200 and body["code"] == 0, "支付成功，实际 {}/{}".format(status, body)
+
+    # 证据1 订单状态：支付成功后应流转为 ISSUED
+    status, body = flight_api.detail(order_no)
+    assert body["data"]["status"] == "ISSUED", "订单状态应 ISSUED，实际 {}".format(body["data"]["status"])
+
+    # 证据2 余额变化：初始 1000 − 票价 680 = 320（期望值用算式表达来源，不用裸数字）
+    status, body = admin_api.get_balance()
+    assert body["data"]["balance"] == 1000 - 680, "支付后余额应为 320，实际 {}".format(body["data"]["balance"])

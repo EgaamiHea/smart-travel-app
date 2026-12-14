@@ -29,3 +29,6 @@ class AdminApi(object):
 
     def set_stock(self, product_id, stock):
         return self._client.post("/api/admin/stock", {"product_id": product_id, "stock": stock})
+
+    def get_balance(self):
+        return self._client.get("/api/account/balance")
