@@ -10,12 +10,45 @@ TabBar 可见后才可交互。
 import re
 import sys
 
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page, TimeoutError as PlaywrightTimeoutError, expect
 
 from config.settings import settings
 
 # Flutter 语义树挂载等待上限（首次加载含 wasm 下载，实测 10~20 秒）
 _SEMANTICS_TIMEOUT_MS = 60_000
+
+# CanvasKit 字体回退静默判据：远程字体资源连续多少毫秒不再新增。
+# 实测一次完整加载里子集是分两批到的（roboto → +1.3s notosanssc → +3.3s notosanskr），
+# 窗口小于批次间隔会把中间态当成就绪态。
+_FONT_QUIET_MS = 5_000
+# 字体回退等待上限（超时不判失败，见 wait_canvas_fonts_settled 说明）
+_FONT_TIMEOUT_MS = 25_000
+
+# Flutter Web 的 CJK 字体由 canvaskit.wasm 内部向 fonts.gstatic.com/s/ 异步拉取，
+# 不注册进 CSS Font Loading API（实测 document.fonts.size 恒为 0），
+# 因此 document.fonts.ready 立即 resolve，等于没等。这里改用资源计时条目：
+# 远程字体请求全部落地且静默一段时间才算像素层就绪。详见
+# knowledge/incidents/2026/TESTUI-2026-0001.md。
+_FONT_SETTLED_JS = """() => {
+  const n = performance.getEntriesByType('resource')
+      .filter(e => /gstatic\\.com\\/s\\//.test(e.name)).length;
+  const w = window.__fontSettle || (window.__fontSettle = {n: -1, t: Date.now()});
+  if (n !== w.n) { w.n = n; w.t = Date.now(); return false; }
+  return n > 0 && (Date.now() - w.t) >= %d;
+}""" % _FONT_QUIET_MS
+
+
+def wait_canvas_fonts_settled(page: Page, timeout_ms: int = _FONT_TIMEOUT_MS):
+    """等 CanvasKit 远程字体回退完成，截图前的像素层就绪条件。
+
+    仅在需要截图/视觉断言时调用：语义树可见 ≠ 像素渲染完成。
+    超时不抛异常——离线环境或已内置 CJK 字体的构建根本不会有远程字体请求，
+    此时拿当前帧即可，把环境问题伪装成用例失败更糟。
+    """
+    try:
+        page.wait_for_function(_FONT_SETTLED_JS, timeout=timeout_ms, polling=200)
+    except PlaywrightTimeoutError:
+        pass
 
 
 class BasePage(object):
@@ -34,6 +67,9 @@ class BasePage(object):
         # TabBar 出现才代表首帧业务内容渲染完成
         expect(self.page.get_by_role("tab", name="机票")).to_be_visible(
             timeout=_SEMANTICS_TIMEOUT_MS)
+        # 像素层就绪（字体回退）不在这里等：列表/详情等内容要点击后才渲染，
+        # 在 goto 阶段等只会白等一轮超时；且实测 document.fonts.ready 对
+        # CanvasKit 无效，需要截图时调 wait_canvas_fonts_settled()。
 
     def switch_tab(self, name: str):
         """切换到指定业务 Tab（机票/酒店/门票/AI 助手）。"""

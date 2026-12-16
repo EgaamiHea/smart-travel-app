@@ -5,6 +5,7 @@
 测试用例层禁止直接接触 locator。
 """
 from playwright.sync_api import Page, expect
+import re
 
 from pages.base_page import BasePage
 
@@ -65,6 +66,10 @@ class FlightPage(BasePage):
         """断言 MU5101 航班卡片可见。"""
         expect(self._sem("MU5101").first).to_be_visible(
             timeout=15_000)
+
+    def get_mu5101_card(self):
+        """返回 MU5101 卡片区域 Locator，供视觉断言截图使用。"""
+        return self.page.get_by_role("group", name=re.compile("MU5101"))
 
     def pay(self):
         self._pay_btn.click()

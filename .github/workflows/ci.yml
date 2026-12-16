@@ -66,7 +66,7 @@ jobs:
           sleep 2
 
       - name: Run smoke tier
-        run: python -m pytest tests --tier smoke -q
+        run: python -m pytest tests --tier smoke -m "not visual" -q
 
   test-and-report:
     runs-on: ubuntu-latest
@@ -123,7 +123,8 @@ jobs:
           sleep 2
 
       - name: Run API + UI tests
-        run: python -m pytest tests -v --alluredir=artifacts/allure-results
+        # 产物路径与 --clean-alluredir 统一由 pytest.ini addopts 提供，不在此重复定义
+        run: python -m pytest tests -m "not visual"
 
       - name: Load Allure history
         uses: actions/checkout@v4

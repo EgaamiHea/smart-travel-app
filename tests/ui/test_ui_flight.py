@@ -7,7 +7,9 @@ import re
 
 import pytest
 
+from config.settings import settings
 from pages.flight_page import FlightPage
+from pages.visual_assert import VisualAssert
 
 pytestmark = pytest.mark.domain("travel-booking")
 
@@ -77,3 +79,35 @@ def test_flight_search_no_result_shows_empty_state(page):
     flight_page.search_no_result_route("拉萨", "三亚", "2026-12-20")
     flight_page.expect_message(
         re.compile("未找到 拉萨→三亚 的航班"), timeout_ms=10_000)
+
+
+@pytest.mark.visual
+@pytest.mark.tier("full")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1505")
+def test_flight_card_no_text_truncation(page):
+    """TC-1505 机票卡片视觉完整性_像素层文本与语义层一致 (P2)。
+
+    前置：搜索默认航线上海→北京，MU5101 卡片渲染完成。
+    断言：卡片像素层转写出的文字与语义层 aria-label 一致，无缺字/占位符。
+    说明：判定在 pages/visual_assert.py 代码侧完成（转写 + 语义层比对）；
+          下方 prompt 只用于失败信息展示，不参与模型提问——把 PASS/FAIL
+          规则交给模型裁决会退化成恒真断言（详见 TESTUI-2026-0001）。
+    注意：需要 VLM_BACKEND 配置 + Ollama/GPT-4o 服务可用，否则 skip。
+    """
+    if not settings.visual_ready:
+        pytest.skip("VLM_BACKEND/VLM_MODEL 未配置，跳过视觉断言用例")
+
+    flight_page = FlightPage(page)
+    flight_page.open()
+    flight_page.search()
+    flight_page.expect_mu5101_card()
+
+    va = VisualAssert(page)
+    judged = va.assert_region(
+        flight_page.get_mu5101_card(),
+        "MU5101 卡片的航班号、两个机场名、时间区间、航空公司、机型应完整渲染，"
+        "不得出现豆腐块或被裁切",
+    )
+    # 留档必须存在：证据链断裂（判定图与留档图不同源）曾经骗过一整轮复盘
+    assert judged is not None and judged.exists(), \
+        "视觉断言未落盘送模型的截图，取证链不可用"
