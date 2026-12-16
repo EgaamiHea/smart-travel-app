@@ -298,8 +298,8 @@ for p in 8000 8001 8080 8090; do lsof -iTCP:$p -sTCP:LISTEN -t > /dev/null \
 | 单文件 | `.venv/bin/python -m pytest tests/test_flight.py -q` |
 | 单用例 | `.venv/bin/python -m pytest "tests/test_flight.py::test_flight_search_default_route" -q` |
 | 名字过滤 | `.venv/bin/python -m pytest tests -k "hotel" -q` |
-| 看用例清单不执行 | `.venv/bin/python -m pytest tests --collect-only -q` |
-| 生成 Allure 数据 | 附带 `--alluredir=artifacts/allure-results`（pytest.ini 已默认带上） |
+| 看用例清单不执行 | `.venv/bin/python -m pytest tests --collect-only -q`（实测不会触发自动清理，产物不会被误清） |
+| 生成 Allure 数据 | 无需传参，`pytest.ini` 的 addopts 已带 `--alluredir=artifacts/allure-results --clean-alluredir` |
 | 看报告 | `allure serve artifacts/allure-results` |
 
 > 铁律：永远用 `.venv/bin/python -m pytest`，不要裸 `pytest`（否则本地模块 apis/pages/config 导入失败）。
@@ -519,7 +519,7 @@ Actions 页 → 左侧 CI → 右侧 **Run workflow** → 分支 main → Run。
 | Actions badge / 报告链接 404 | 仓库私有，匿名访问不可见 | 登录 GitHub 查看；Pages 开启后公网报告才可访问 |
 | 私有仓库如何确认 CI 成功 | badge/API 匿名查不到（返回 404） | 探测报告分支：`git ls-remote origin gh-pages`，有输出=CI 已成功发布过报告；无输出=失败或未跑完 |
 | CI 发布报 `src refspec gh-pages does not match any` | simple-elf action 在 allure-history 里留了 root 所属 `.git`，peaceiris 复制时分支被污染（commit 落 master） | 已弃用 peaceiris，改手写 git 发布脚本（先 `sudo rm -rf allure-history/.git` 再 clone/init gh-pages 后推送） |
-| `artifacts/allure-results` 越来越大/报告混入旧数据 | 多次运行累积 | 重要演示前清空目录再跑：`rm -rf artifacts/allure-results` |
+| 报告里混入旧数据 | 多次运行产物累积 | addopts 已默认 `--clean-alluredir`，每次**真实运行**开始前清空 `artifacts/allure-results`；`--collect-only` 实测不触发清理，可放心用来数用例 |
 | CI 在 ubuntu 上全选无效 | Meta+a 是 macOS 键 | `BasePage._SELECT_ALL` 已按平台切换 Control+a |
 
 ---
