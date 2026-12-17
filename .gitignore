@@ -16,3 +16,6 @@ artifacts/
 
 # IDE（JetBrains/PyCharm 工程配置，个人环境不入库）
 .idea/
+
+# 微信开发者工具本地私有配置（appid/测试号、编译开关随个人环境变化，不入库）
+miniapp/project.private.config.json
