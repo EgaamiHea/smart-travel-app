@@ -75,7 +75,7 @@ def test_non_test_files_not_scanned(tmp_path):
 def test_evaluate_blocks_and_links_rule(tests_dir):
     ok, problems = visual_timing.evaluate(tests_dir)
     assert not ok
-    assert any("R-VISUAL-001" in p for p in problems), problems
+    assert any("R-HL-005" in p for p in problems), problems
     assert any("TESTUI-2026-0001" in p for p in problems), problems
 
 

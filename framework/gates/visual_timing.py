@@ -1,4 +1,4 @@
-"""视觉断言时序门禁：tests/ 禁止裸 screenshot，必须走 VisualAssert。规则：R-VISUAL-001
+"""视觉断言时序门禁：tests/ 禁止裸 screenshot，必须走 VisualAssert。规则：R-HL-005
 
 背景（TESTUI-2026-0001）：Flutter Web CanvasKit 的 CJK 字体由 canvaskit.wasm 内部
 向 fonts.gstatic.com 异步拉取，不注册 CSS Font Loading API——document.fonts.ready
@@ -52,7 +52,7 @@ def evaluate(tests_dir: Path) -> Tuple[bool, List[str]]:
     if hits:
         return False, [
             "tests/ 存在裸 screenshot 调用，绕过 VisualAssert 的 CanvasKit 像素就绪"
-            "判据（R-VISUAL-001 / TESTUI-2026-0001），会重现字体豆腐块假阳性：",
+            "判据（R-HL-005 / TESTUI-2026-0001），会重现字体豆腐块假阳性：",
             "  " + ", ".join(hits),
             "  改用 pages/visual_assert.py 的 VisualAssert.assert_region/assert_page。",
         ]
