@@ -40,6 +40,7 @@ scope: docs/README.md
 | 文件 | 职责 |
 |---|---|
 | [smart-travel-双端项目运行测试学习手册.md](smart-travel-双端项目运行测试学习手册.md) | 双端工程运行与测试全流程手册 |
+| [多端链路带练-机票主链路.md](多端链路带练-机票主链路.md) | 一条机票链路在后端/Flutter Web/小程序三端的测试冲刺 SOP，含角色分工 |
 | [双工作区操作手册-电脑端与手机端.md](双工作区操作手册-电脑端与手机端.md) | 电脑端与手机端双工作区操作 |
 | [复盘-库存扣减.md](复盘-库存扣减.md) | 库存扣减并发问题复盘 |
 | [bug-flutter-web-cjk-render-truncation.md](bug-flutter-web-cjk-render-truncation.md) | Flutter Web 中文渲染截断缺陷分析 |
