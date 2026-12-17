@@ -1,13 +1,55 @@
+---
+title: docs/ 文档目录索引
+owner: qa
+status: active
+last_reviewed: 2026-12-17
+scope: docs/README.md
+---
+
 # docs/ 文档目录
 
-存放系分与接口契约基线，作为测试断言的唯一基准。
+存放接口契约基线、用例草稿、操作手册与复盘记录。**契约文档是测试断言的唯一基准**，其他文档不得与契约冲突。
+
+## 契约基线（断言唯一基准）
 
 | 文件 | 职责 |
 |---|---|
-| 系分-系统架构.md | 被测系统背景与架构说明 |
-| 系分-核心流程.md | 机票/酒店/门票/AI 助手核心流程 |
-| api_flight_contract.md | 机票接口契约草案（未确认项 ❓ 标注） |
-| api_hotel_contract.md | 酒店接口契约草案 |
-| api_ticket_contract.md | 门票玩乐接口契约草案 |
+| [api_flight_contract.md](api_flight_contract.md) | 机票接口契约 v0.2（未确认项以 ❓ 标注） |
+| [api_hotel_contract.md](api_hotel_contract.md) | 酒店接口契约草案 |
+| [api_ticket_contract.md](api_ticket_contract.md) | 门票玩乐接口契约草案 |
 
-契约先行原则：先写契约 → 按契约实现 Mock 后端 → 按契约写用例断言。
+## 用例草稿（13 列模板，落地前状态）
+
+| 文件 | 覆盖范围 | ID 段 |
+|---|---|---|
+| [用例草稿-机票改签.md](用例草稿-机票改签.md) | 机票改签（Web 端） | TC-1521~1532 |
+| [用例草稿-小程序机票主链路.md](用例草稿-小程序机票主链路.md) | 小程序端机票搜索→下单→支付 + 平台特性 | TC-1601~1612、TC-1631~1634 |
+
+## 小程序端（minium + 原生 WXML/JS 工程）
+
+| 文件 | 职责 |
+|---|---|
+| [小程序自动化测试方案.md](小程序自动化测试方案.md) | 分层选型、环境 SOP、目录与 PO 骨架、CI 决策、里程碑 |
+| [小程序缺陷提报练习-任务卷.md](小程序缺陷提报练习-任务卷.md) | T1~T6 练习任务卷，**不含答案** |
+| [小程序已知缺陷-答案卷.md](小程序已知缺陷-答案卷.md) | 6 真 + 2 假缺陷的位置、根因、捕获矩阵、反向验证实验 |
+
+被测工程本体在仓库根的 [../miniapp/README.md](../miniapp/README.md)，不在 docs/ 下。
+
+## 手册、复盘与专题
+
+| 文件 | 职责 |
+|---|---|
+| [smart-travel-双端项目运行测试学习手册.md](smart-travel-双端项目运行测试学习手册.md) | 双端工程运行与测试全流程手册 |
+| [双工作区操作手册-电脑端与手机端.md](双工作区操作手册-电脑端与手机端.md) | 电脑端与手机端双工作区操作 |
+| [复盘-库存扣减.md](复盘-库存扣减.md) | 库存扣减并发问题复盘 |
+| [bug-flutter-web-cjk-render-truncation.md](bug-flutter-web-cjk-render-truncation.md) | Flutter Web 中文渲染截断缺陷分析 |
+| [面试素材-VLM假阳性诊断.md](面试素材-VLM假阳性诊断.md) | VLM 视觉断言假阳性诊断的 STAR 叙事 |
+| [generated/rules.md](generated/rules.md) | 规则清单（生成物，改动请跑 `python -m tools.build_rules_manifest`） |
+
+## 维护约定
+
+1. **契约先行**：先写契约 → 按契约实现 Mock 后端 → 按契约写用例断言。契约未覆盖的口径标 ❓，走需求确认，不直接当缺陷。
+2. **frontmatter 必填**：`title / owner / status / last_reviewed / scope` 五项，由 `python tools/docs_lint.py` 校验（R-DOC-001）。
+3. **新增文档必须登记到本索引**，索引与磁盘不一致即漂移。docs_lint 目前只校验单篇合规与链接可达，**不校验索引完整性**，登记靠人工。
+4. **status 语义**：`active` 正文不得少于 30 行（R-DOC-002 占位拦截）；草稿用 `draft`；废弃用 `deprecated` 并保留原文。
+5. **last_reviewed 超过 180 天**会被判过期，owner 需复审或标 deprecated。
