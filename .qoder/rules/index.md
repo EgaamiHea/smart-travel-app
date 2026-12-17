@@ -22,6 +22,7 @@
 | R-CASE-002 | common/case-quality.md#断言密度 | tests/** | 是 | `framework/gates/quality.py` | platform | 2026-12-01 |
 | R-CASE-003 | common/case-quality.md#可识别 | tests/** | 是 | `qa_hooks/case_meta.py` | platform | 2026-12-01 |
 | R-CASE-004 | common/case-quality.md#稳定断言 | tests/** + pages/** | 是 | `qa_hooks/hard_limits.py` | travel-qa | 2026-12-01 |
+| R-CASE-005 | common/case-quality.md#通过率度量 | tests/** | 是 | `framework/gates/pass_rate.py` | travel-qa | 2026-12-17 |
 | R-HL-001 | hard-limits.md（第 1 条） | tests/** | 是 | `qa_hooks/hard_limits.py` | platform | 2026-12-01 |
 | R-HL-002 | hard-limits.md（第 2 条） | tests/** + pages/** | 是 | `qa_hooks/hard_limits.py` | platform | 2026-12-01 |
 | R-HL-003 | hard-limits.md（第 3 条） | tests/** | 是 | `qa_hooks/hard_limits.py` | platform | 2026-12-01 |
@@ -43,3 +44,4 @@ R-<域/类别>-<三位序号>，一经发布不复用、不重排；废弃规则
 ## 来源登记
 - R-CASE-004 ← 历史故障复盘（example.com 改版致 h1 断言失效，源自旧订单项目 ORDER-2026-0001）
 - R-HL-001~004 ← 既有 always_on 规则 hard-limits.md 的进程级落地
+- R-CASE-005 ← 用户诉求：标准化测试执行度量（对齐团队级看板“执行数/通过率/达标线”口径，2026-12-17；属能力新增，无关联故障）

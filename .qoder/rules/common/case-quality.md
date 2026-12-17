@@ -1,6 +1,6 @@
 # 用例质量规范（common/case-quality）
 
-> R-CASE-* 的单一真相源。硬判定在 `qa_hooks/case_meta.py`、`qa_hooks/hard_limits.py`、`framework/gates/quality.py`。
+> R-CASE-* 的单一真相源。硬判定在 `qa_hooks/case_meta.py`、`qa_hooks/hard_limits.py`、`framework/gates/quality.py`、`framework/gates/pass_rate.py`。
 
 ## trace（R-CASE-001）
 每个用例必须自证来源与分级，缺一即 deny：
@@ -29,6 +29,13 @@ def test_search_flights_oneway_success(authed_api, flight_date):
 ## 稳定断言（R-CASE-004，源自历史故障复盘）
 - UI 定位/断言禁止依赖易变结构标签（h1~h6 开头的 CSS 选择器）；优先 title / data-testid / 稳定文本。
 - 判定：`hard_limits.py` 对 tests/ 与 pages/ 的字符串字面量检查，命中 deny。
+
+## 通过率度量（R-CASE-005）
+- 每次执行产出标准化度量：总用例 / 已执行 / 通过 / 失败 / 跳过 / 通过率 / 达标线 / 耗时，并落 `artifacts/metrics.json` 供看板消费。
+- 口径：已执行 executed = 通过 + 失败 + 错误（**skipped 不计入分母**）；通过率 = 通过 / 已执行。
+- 达标线默认 98%（`DEFAULT_MIN_PASS_RATE`），低于线阻断；executed == 0（全跳过 / 未收集到用例）视为“无有效执行”，同样阻断。
+- 判定：`framework/gates/pass_rate.py`（读 `--junitxml` 产物）；运行时摘要：`framework/metrics_plugin.py`（`pytest_terminal_summary` 打印度量块，display-only 不改退出码）。
+- CI 接线：按「新增规则流程」第 4 步先 canary（`continue-on-error`）试跑一周，2026-12-24 起由 `tools/check_canary_expiry.py` 到期守卫逼转硬阻断。
 
 ## flaky 治理
 - 已判定抖动的用例标 `@pytest.mark.flaky`；隔离集标 `flaky_quarantine`，不进发布门禁。
