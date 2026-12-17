@@ -1,0 +1,22 @@
+<!-- packageFlight/rules/rules.wxml —— 退改规则 -->
+<view class="page" id="rules-page">
+
+  <view class="card" id="rules-refund">
+    <view class="card-title">退票规则</view>
+    <view class="value" id="rules-refund-rate">退票手续费 {{refundRateText}}，退款金额按票面价扣除手续费后原路退回。</view>
+    <view class="muted" style="margin-top: 12rpx;">分档规则（起飞前 24h / 2h）待运营确认</view>
+  </view>
+
+  <view class="card" id="rules-change">
+    <view class="card-title">改签规则</view>
+    <view class="value">已出票且未出行的订单可改签；差价多退少补，余额不足时改签失败。</view>
+    <view class="muted" style="margin-top: 12rpx;">改签是否收手续费：待定</view>
+  </view>
+
+  <view class="card" id="rules-meta">
+    <view class="row-between">
+      <text class="label">规则版本</text><text class="value" id="rules-updated">{{updatedAt}}</text>
+    </view>
+    <view class="muted">本页位于分包 packageFlight，深链直达即验证分包可用性</view>
+  </view>
+</view>

@@ -1,0 +1,177 @@
+/* app.wxss —— 全局样式：页面容器、卡片、按钮、表单、提示区
+   约定：类名语义化（.flight-card / .order-card），避免用结构标签做样式钩子，
+   以便自动化按 class/id 稳定定位（对应硬约束「定位器优先级 test-id > data-* > 文本 > CSS」）。 */
+
+page {
+  background: #f5f6f8;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  color: #1f2329;
+  font-size: 28rpx;
+}
+
+.page {
+  padding: 24rpx 24rpx 48rpx;
+}
+
+.section {
+  margin-bottom: 24rpx;
+}
+
+.card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 12rpx rgba(31, 35, 41, 0.06);
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.label {
+  color: #646a73;
+  width: 160rpx;
+  flex-shrink: 0;
+}
+
+.value {
+  color: #1f2329;
+  flex: 1;
+}
+
+.muted {
+  color: #8a8f99;
+  font-size: 24rpx;
+}
+
+.price {
+  color: #ff6a00;
+  font-size: 34rpx;
+  font-weight: 600;
+}
+
+.input-wrap {
+  background: #f7f8fa;
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  margin-bottom: 16rpx;
+}
+
+.input {
+  width: 100%;
+  font-size: 28rpx;
+}
+
+.btn {
+  display: inline-block;
+  padding: 12rpx 28rpx;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  background: #eef1f6;
+  color: #1f2329;
+  text-align: center;
+}
+
+.btn-primary {
+  background: #1a73e8;
+  color: #fff;
+}
+
+.btn-warn {
+  background: #fff3e6;
+  color: #d96b00;
+}
+
+.btn-disabled {
+  background: #f2f3f5;
+  color: #bbbfc4;
+}
+
+.btn-block {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20rpx 0;
+  font-size: 30rpx;
+}
+
+.toast {
+  min-height: 40rpx;
+  margin: 20rpx 0;
+  color: #d83931;
+  font-size: 26rpx;
+  word-break: break-all;
+}
+
+.toast-ok {
+  color: #14a05a;
+}
+
+.empty {
+  padding: 48rpx 24rpx;
+  text-align: center;
+  color: #8a8f99;
+  font-size: 26rpx;
+}
+
+.tag {
+  display: inline-block;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  background: #eef1f6;
+  color: #646a73;
+  font-size: 22rpx;
+  margin-right: 12rpx;
+}
+
+.tag-danger {
+  background: #fdeceb;
+  color: #d83931;
+}
+
+.tag-success {
+  background: #e8f7ee;
+  color: #14a05a;
+}
+
+.divider {
+  height: 1rpx;
+  background: #eff0f1;
+  margin: 20rpx 0;
+}
+
+/* 机票列表卡片：航班号/机场/时间/价格的像素层载体，视觉断言取此区域 */
+.flight-card {
+  position: relative;
+  border-left: 6rpx solid #1a73e8;
+}
+
+.flight-no {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.airport {
+  font-size: 26rpx;
+  color: #646a73;
+}
+
+.chart-canvas {
+  width: 100%;
+  height: 300rpx;
+  background: #fff;
+}

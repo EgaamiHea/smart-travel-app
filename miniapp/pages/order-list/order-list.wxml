@@ -1,0 +1,27 @@
+<!-- pages/order-list/order-list.wxml —— 订单列表（本地索引聚合） -->
+<view class="page" id="order-list-page">
+
+  <view class="row-between">
+    <view class="card-title" id="ol-count">我的订单（{{orders.length}}）</view>
+    <view class="btn" id="btn-clear-local" bindtap="clearLocal">清理本地索引</view>
+  </view>
+
+  <view class="toast" id="ol-message">{{message}}</view>
+
+  <view class="card order-card" wx:for="{{orders}}" wx:key="order_no"
+        id="order-card-{{item.order_no}}" data-no="{{item.order_no}}" bindtap="goDetail">
+    <view class="row-between">
+      <text class="flight-no" id="order-no-{{item.order_no}}">{{item.order_no}}</text>
+      <text class="{{item.statusClass}}" id="order-status-{{item.order_no}}">{{item.statusLabel}}</text>
+    </view>
+    <view class="row-between" style="margin-top: 12rpx;">
+      <text class="muted">航班 {{item.flight_no}}</text>
+      <text class="price" id="order-amount-{{item.order_no}}">{{item.totalText}}</text>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{!loading && !orders.length}}" id="ol-empty">
+    还没有订单，去「机票」页搜索下单
+  </view>
+  <view class="muted" wx:if="{{missing.length}}" id="ol-missing">查不到的单号：{{missing}}</view>
+</view>

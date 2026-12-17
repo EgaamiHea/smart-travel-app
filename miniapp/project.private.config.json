@@ -1,0 +1,14 @@
+{
+  "description": "本地个性化配置（不入库）：模拟器与调试行为",
+  "projectname": "smart-travel-mini",
+  "setting": {
+    "compileHotReLoad": true,
+    "urlCheck": false,
+    "checkSiteMap": false
+  },
+  "condition": {
+    "miniprogram": {
+      "current": -1
+    }
+  }
+}

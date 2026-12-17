@@ -1,0 +1,47 @@
+<!-- pages/order-detail/order-detail.wxml —— 订单详情 -->
+<view class="page" id="order-detail-page">
+
+  <view class="card" id="od-header">
+    <view class="row-between">
+      <text class="card-title" id="od-order-no">{{orderNo}}</text>
+      <text class="{{statusClass}}" id="od-status">{{statusLabel}}</text>
+    </view>
+    <view class="muted" wx:if="{{order}}">航班 {{order.flight_no}} · 舱位 {{order.cabin}}</view>
+    <view class="muted" id="od-flight-no">{{order.flight_no || '--'}}</view>
+  </view>
+
+  <view class="card" id="od-amount" wx:if="{{order}}">
+    <view class="row-between">
+      <text class="label">订单金额</text>
+      <text class="price" id="od-total">{{totalText}}</text>
+    </view>
+    <view class="row-between" wx:if="{{order.status === 'ISSUED'}}">
+      <text class="label">预计退款</text>
+      <text class="value" id="od-estimate">{{estimateText}}</text>
+    </view>
+    <view class="divider"></view>
+    <view class="row-between">
+      <text class="label">乘机人</text>
+      <text class="value" id="od-passenger">{{passengerText}}</text>
+    </view>
+    <view class="row-between" wx:if="{{ticketText}}">
+      <text class="label">票号</text>
+      <text class="value" id="od-tickets">{{ticketText}}</text>
+    </view>
+  </view>
+
+  <view class="card" id="od-actions" wx:if="{{order}}">
+    <button class="btn {{order.status === 'PENDING_PAYMENT' ? 'btn-primary' : 'btn-disabled'}} btn-block"
+            id="btn-pay" bindtap="pay">去支付</button>
+    <button class="btn {{order.status === 'ISSUED' ? 'btn-warn' : 'btn-disabled'}} btn-block"
+            id="btn-refund" bindtap="refund" style="margin-top: 16rpx;">申请退票</button>
+    <button class="btn btn-block" id="btn-change" bindtap="goChange" style="margin-top: 16rpx;">去改签</button>
+  </view>
+
+  <view class="row" style="margin-top: 24rpx;">
+    <button class="btn" id="btn-refresh" bindtap="load">刷新</button>
+    <button class="btn" id="btn-rules" bindtap="goRules" style="margin-left: 16rpx;">退改规则</button>
+  </view>
+
+  <view class="toast {{messageOk ? 'toast-ok' : ''}}" id="od-message">{{message}}</view>
+</view>

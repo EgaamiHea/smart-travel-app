@@ -1,0 +1,77 @@
+<!-- pages/flight/flight.wxml —— 机票搜索列表 -->
+<view class="page" id="flight-page">
+
+  <!-- 搜索面板 -->
+  <view class="card" id="search-panel">
+    <view class="card-title">机票查询（{{envName}} 环境）</view>
+
+    <view class="row">
+      <text class="label">出发城市</text>
+      <input class="input" id="dep-city" value="{{depCity}}" bindinput="onDepCity" placeholder="如 上海" />
+    </view>
+    <view class="row">
+      <text class="label">到达城市</text>
+      <input class="input" id="arr-city" value="{{arrCity}}" bindinput="onArrCity" placeholder="如 北京" />
+    </view>
+    <view class="row">
+      <text class="label">出发日期</text>
+      <picker mode="date" value="{{depDate}}" bindchange="onDateChange">
+        <view class="value" id="dep-date">{{depDate}}</view>
+      </picker>
+    </view>
+
+    <view class="row">
+      <text class="label">舱位</text>
+      <radio-group class="row" bindchange="onCabinChange">
+        <label class="tag"><radio value="ECONOMY" checked="{{cabin === 'ECONOMY'}}" />经济</label>
+        <label class="tag"><radio value="BUSINESS" checked="{{cabin === 'BUSINESS'}}" />公务</label>
+      </radio-group>
+    </view>
+
+    <view class="row" style="margin-top: 16rpx;">
+      <button class="btn btn-primary" id="btn-search" bindtap="search" loading="{{loading}}" disabled="{{loading}}">搜索</button>
+      <button class="btn" id="btn-locate" bindtap="useLocation" style="margin-left: 16rpx;">按定位</button>
+      <navigator class="btn" url="/packageFlight/rules/rules" style="margin-left: 16rpx;">退改规则</navigator>
+    </view>
+  </view>
+
+  <!-- 提示区：错误/空状态/成功都落在这里 -->
+  <view class="toast {{messageOk ? 'toast-ok' : ''}}" id="flight-message">{{message}}</view>
+
+  <!-- 结果列表 -->
+  <block wx:if="{{flights.length}}">
+    <view class="card-title" id="flight-count">{{countText}}</view>
+
+    <view class="card flight-card" wx:for="{{flights}}" wx:key="flight_no" id="flight-card-{{item.flight_no}}">
+      <view class="row-between">
+        <text class="flight-no" id="flight-no-{{item.flight_no}}">{{item.flight_no}}</text>
+        <text class="muted">{{item.airline}} · {{item.aircraft}}</text>
+      </view>
+      <view class="row-between" style="margin: 12rpx 0;">
+        <view>
+          <view class="value">{{item.dep_time}} {{item.dep_airport}}</view>
+          <view class="muted">→ {{item.arr_time}} {{item.arr_airport}}</view>
+        </view>
+        <view class="muted">{{item.duration}}</view>
+      </view>
+      <view class="row-between">
+        <text class="price" id="flight-price-{{item.flight_no}}">{{item.priceText}} {{item.cabin}}</text>
+        <text class="muted" id="flight-seats-{{item.flight_no}}">余票 {{item.seats_left}}</text>
+      </view>
+      <view class="divider"></view>
+      <view class="btn {{item.soldOut ? 'btn-disabled' : 'btn-primary'}} btn-block"
+            id="order-btn-{{item.flight_no}}"
+            data-index="{{index}}"
+            bindtap="goOrder">{{item.soldOut ? '售罄' : '订 ' + item.cabin + ' ' + item.priceText}}</view>
+    </view>
+
+    <!-- 像素层断言对象：canvas 内容无法用 selector 取到 -->
+    <view class="card">
+      <canvas type="2d" id="priceChart" class="chart-canvas"></canvas>
+    </view>
+  </block>
+
+  <!-- 空状态 -->
+  <view class="empty" wx:elif="{{searched && !loading}}" id="flight-empty">暂无可订航班</view>
+
+</view>

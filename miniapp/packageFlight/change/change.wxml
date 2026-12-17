@@ -1,0 +1,28 @@
+<!-- packageFlight/change/change.wxml —— 改签 -->
+<view class="page" id="change-page">
+
+  <view class="card" id="ch-origin">
+    <view class="card-title">原订单</view>
+    <view class="row"><text class="label">订单号</text><text class="value" id="ch-order-no">{{orderNo}}</text></view>
+    <view class="row"><text class="label">航班</text><text class="value" id="ch-current-flight">{{currentFlight}}</text></view>
+    <view class="row"><text class="label">舱位</text><text class="value" id="ch-current-cabin">{{currentCabin}}</text></view>
+    <view class="row"><text class="label">状态</text><text class="value" id="ch-status">{{statusLabel}}</text></view>
+    <view class="row"><text class="label">金额</text><text class="price" id="ch-total">{{totalText}}</text></view>
+  </view>
+
+  <view class="card" id="ch-form">
+    <view class="card-title">目标航班</view>
+    <view class="input-wrap">
+      <input class="input" id="input-new-flight" value="{{newFlightNo}}" bindinput="onFlightInput" placeholder="目标航班号，如 HO1251" maxlength="6" />
+    </view>
+    <view class="input-wrap">
+      <input class="input" id="input-new-cabin" value="{{newCabin}}" bindinput="onCabinInput" placeholder="目标舱位，留空同原舱位" />
+    </view>
+    <view class="muted">可选航班：MU5101（上海-北京）/ CA1832（上海-北京）/ HO1251（上海-深圳）</view>
+  </view>
+
+  <button class="btn btn-primary btn-block" id="btn-submit-change" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">提交改签</button>
+  <view class="btn" id="btn-change-rules" bindtap="goRules" style="margin-top: 16rpx;">查看退改规则</view>
+
+  <view class="toast {{messageOk ? 'toast-ok' : ''}}" id="ch-message">{{message}}</view>
+</view>

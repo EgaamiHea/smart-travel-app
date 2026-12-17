@@ -1,0 +1,56 @@
+{
+  "description": "智能旅行小程序端（被测工程）",
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": false,
+    "newFeature": true,
+    "coverView": true,
+    "nodeModules": false,
+    "autoAudits": false,
+    "checkInvalidKey": true,
+    "checkSiteMap": false,
+    "uploadWithSourceMap": true,
+    "compileHotReLoad": false
+  },
+  "compileType": "miniprogram",
+  "libVersion": "2.19.4",
+  "appid": "touristappid",
+  "projectname": "smart-travel-mini",
+  "condition": {
+    "miniprogram": {
+      "list": [
+        {
+          "name": "机票列表页（默认 tab）",
+          "pathName": "pages/flight/flight",
+          "query": "",
+          "scene": null
+        },
+        {
+          "name": "深链直达下单页",
+          "pathName": "pages/order-create/order-create",
+          "query": "flight_no=MU5101&cabin=ECONOMY&price=680&seats_left=50",
+          "scene": 1011
+        },
+        {
+          "name": "深链直达分包规则页",
+          "pathName": "packageFlight/rules/rules",
+          "query": "",
+          "scene": 1011
+        },
+        {
+          "name": "深链直达分包改签页",
+          "pathName": "packageFlight/change/change",
+          "query": "order_no=FLT202612170001",
+          "scene": 1011
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,43 @@
+<!-- pages/mine/mine.wxml —— 我的 / 环境与造数 -->
+<view class="page" id="mine-page">
+
+  <view class="card" id="env-card">
+    <view class="card-title">当前环境</view>
+    <view class="row"><text class="label">版本</text><text class="value" id="env-name">{{envName}}</text></view>
+    <view class="row"><text class="label">后端地址</text><text class="value" id="env-base-url">{{baseUrl}}</text></view>
+    <view class="row"><text class="label">Token</text><text class="value" id="env-token">{{tokenMasked}}</text></view>
+    <view class="row-between" style="margin-top: 12rpx;">
+      <text class="label">账户余额</text><text class="price" id="mine-balance">{{balanceText}}</text>
+    </view>
+    <view class="btn" id="btn-refresh-balance" bindtap="refreshBalance">刷新余额</view>
+  </view>
+
+  <view class="card" id="token-card">
+    <view class="card-title">测试态注入</view>
+    <view class="input-wrap">
+      <input class="input" id="input-token" value="{{tokenInput}}" bindinput="onTokenInput" placeholder="覆盖 Token，如 invalid-token" />
+    </view>
+    <view class="input-wrap">
+      <input class="input" id="input-base-url" value="{{baseUrlInput}}" bindinput="onBaseUrlInput" placeholder="覆盖后端地址" />
+    </view>
+    <view class="row">
+      <button class="btn btn-primary" id="btn-save-token" bindtap="saveToken">保存 Token</button>
+      <button class="btn btn-primary" id="btn-save-base-url" bindtap="saveBaseUrl" style="margin-left: 12rpx;">保存地址</button>
+      <button class="btn" id="btn-reset-token" bindtap="resetToken" style="margin-left: 12rpx;">恢复默认</button>
+      <button class="btn" id="btn-clear-env" bindtap="clearEnvOverride" style="margin-left: 12rpx;">清除覆盖</button>
+    </view>
+  </view>
+
+  <view class="card" id="admin-card" wx:if="{{allowAdmin}}">
+    <view class="card-title">造数入口（仅开发版）</view>
+    <view class="input-wrap">
+      <input class="input" id="input-balance" type="number" value="{{balanceInput}}" bindinput="onBalanceInput" placeholder="设置余额" />
+    </view>
+    <view class="row">
+      <button class="btn btn-primary" id="btn-set-balance" bindtap="setBalance">设置余额</button>
+      <button class="btn btn-warn" id="btn-reset-data" bindtap="resetData" style="margin-left: 12rpx;">重置基线数据</button>
+    </view>
+  </view>
+
+  <view class="toast {{messageOk ? 'toast-ok' : ''}}" id="mine-message">{{message}}</view>
+</view>

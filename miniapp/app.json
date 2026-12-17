@@ -1,0 +1,53 @@
+{
+  "pages": [
+    "pages/flight/flight",
+    "pages/order-create/order-create",
+    "pages/order-detail/order-detail",
+    "pages/order-list/order-list",
+    "pages/mine/mine"
+  ],
+  "subPackages": [
+    {
+      "root": "packageFlight",
+      "pages": [
+        "change/change",
+        "rules/rules"
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/order-detail/order-detail": {
+      "network": "all",
+      "packages": ["packageFlight"]
+    }
+  },
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#1a73e8",
+    "navigationBarTitleText": "智能旅行",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f6f8"
+  },
+  "tabBar": {
+    "color": "#8a8f99",
+    "selectedColor": "#1a73e8",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/flight/flight", "text": "机票" },
+      { "pagePath": "pages/order-list/order-list", "text": "订单" },
+      { "pagePath": "pages/mine/mine", "text": "我的" }
+    ]
+  },
+  "networkTimeout": {
+    "request": 10000
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于自动识别你的出发城市"
+    }
+  },
+  "requiredPrivateInfos": ["getLocation"],
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
