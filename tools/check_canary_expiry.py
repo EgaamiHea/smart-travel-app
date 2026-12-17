@@ -6,7 +6,8 @@
 
 用法：
     python tools/check_canary_expiry.py --workflow .github/workflows/ci.yml \
-        --deadline 2026-12-24 --marker framework.gates.visual_timing
+        --deadline 2026-12-24 --marker framework.gates.visual_timing \
+        --rule "R-HL-005 / TESTUI-2026-0001"
 
 退出码：0 未到期或已清理 / 1 已到期仍挂豁免 / 2 参数或文件错误
 到期判定：today > deadline（due 当日仍可 canary，次日 0 点起阻断）。
@@ -43,8 +44,9 @@ def find_canary_lines(lines: List[str], marker: str) -> List[int]:
     return hits
 
 
-def check(workflow: Path, deadline: str, marker: str, today: str) -> Tuple[bool, List[str]]:
-    """返回 (是否阻断, 说明行)。"""
+def check(workflow: Path, deadline: str, marker: str, today: str,
+          rule: str = "") -> Tuple[bool, List[str]]:
+    """返回 (是否阻断, 说明行)。rule 用于 BLOCK 消息回指被守护的规则号（可选）。"""
     d0 = date.fromisoformat(deadline)
     d1 = date.fromisoformat(today)
     hits = find_canary_lines(workflow.read_text(encoding="utf-8").splitlines(), marker)
@@ -53,11 +55,13 @@ def check(workflow: Path, deadline: str, marker: str, today: str) -> Tuple[bool,
     if d1 <= d0:
         left = (d0 - d1).days
         return False, [f"[canary-expiry] PASS：canary 生效中，距到期（{deadline}）还有 {left} 天"]
+    basis = (f"依据：{rule}「新增规则流程」第 4 步（试跑一周 → 转阻断）。" if rule
+             else "依据：「新增规则流程」第 4 步（试跑一周 → 转阻断）。")
     return True, [
         f"[canary-expiry] BLOCK：canary 豁免已于 {deadline} 到期（今天 {today}），"
         f"但 workflow 仍挂着 continue-on-error（行 {[h + 1 for h in hits]}）。",
         f"  处理：删该步骤的 `continue-on-error: true` 转硬阻断，或改 `--deadline` 并说明阻塞原因。",
-        f"  依据：R-HL-005 / TESTUI-2026-0001「新增规则流程」第 4 步（试跑一周 → 转阻断）。",
+        f"  {basis}",
     ]
 
 
@@ -66,6 +70,7 @@ def main(argv=None) -> int:
     ap.add_argument("--workflow", required=True)
     ap.add_argument("--deadline", required=True, help="canary 最后有效日（YYYY-MM-DD）")
     ap.add_argument("--marker", required=True, help="定位目标步骤的唯一串（如门禁模块路径）")
+    ap.add_argument("--rule", default="", help="BLOCK 消息回指的规则号（如 R-CASE-005），可选")
     ap.add_argument("--today", default=date.today().isoformat(), help="注入当前日期（便于测试）")
     args = ap.parse_args(argv)
 
@@ -74,7 +79,7 @@ def main(argv=None) -> int:
         print(f"[canary-expiry] ERROR：workflow 不存在 {wf}", file=sys.stderr)
         return 2
     try:
-        blocked, msgs = check(wf, args.deadline, args.marker, args.today)
+        blocked, msgs = check(wf, args.deadline, args.marker, args.today, args.rule)
     except ValueError as e:
         print(f"[canary-expiry] ERROR：日期非法 {e}", file=sys.stderr)
         return 2

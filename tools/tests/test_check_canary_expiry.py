@@ -1,4 +1,4 @@
-"""check_canary_expiry 自测：豁免识别 / 到期判定 / 退出码。配套 R-HL-005。"""
+"""check_canary_expiry 自测：豁免识别 / 到期判定 / 退出码 / --rule 回指。配套 canary 治理。"""
 
 from tools import check_canary_expiry as ce
 
@@ -69,6 +69,21 @@ def test_pass_after_deadline_when_cleaned(tmp_path):
     blocked, msgs = ce.check(write_wf(tmp_path, WF_CLEAN), "2026-12-24", MARKER, "2026-12-30")
     assert not blocked
     assert any("已转硬阻断" in m for m in msgs)
+
+
+def test_block_message_names_rule_when_provided(tmp_path):
+    """传 --rule 时 BLOCK 消息回指该规则号（通用守卫服务多条规则）。"""
+    blocked, msgs = ce.check(write_wf(tmp_path, WF_CANARY), "2026-12-24", MARKER,
+                             "2026-12-25", rule="R-CASE-005")
+    assert blocked
+    assert any("R-CASE-005" in m for m in msgs), msgs
+
+
+def test_block_message_default_has_no_hardcoded_rule(tmp_path):
+    """默认（不传 rule）不得再硬编码 R-HL-005，避免守护其他规则时报错规则号。"""
+    blocked, msgs = ce.check(write_wf(tmp_path, WF_CANARY), "2026-12-24", MARKER, "2026-12-25")
+    assert blocked
+    assert not any("R-HL-005" in m for m in msgs), msgs
 
 
 def test_main_exit_codes(tmp_path, capsys):
