@@ -29,6 +29,60 @@ class TestR_HL_001定位器:
                                  content='def test_x(op):\n    op.search_flights(1, 2)\n')).decision == "allow"
 
 
+class TestR_HL_001小程序端:
+    """pages_mp/（minium PO 层）与 tests/mini/（小程序用例层）纳入 R-HL-001。
+
+    口径见 docs/小程序自动化测试方案.md 第 7 节：用例文件内出现
+    get_element( / wait_for_element( 判红，selector 只能集中在 pages_mp/。
+    """
+
+    def test_小程序PO层get_element放行(self):
+        content = ('class FlightMiniPage:\n'
+                   '    BTN_SEARCH = "#btn-search"\n'
+                   '    def search(self):\n'
+                   '        return self.page.wait_for_element(self.BTN_SEARCH)\n')
+        assert run(write_payload("pages_mp/flight_mini_page.py", content=content)).decision == "allow"
+
+    def test_小程序用例层get_element_deny(self):
+        res = run(write_payload("tests/mini/test_ui_mini_flight.py",
+                                content='def test_x(mini):\n    mini.page.get_element("#btn-search").tap()\n'))
+        assert res.decision == "deny"
+        assert res.rule_id == "R-HL-001"
+
+    def test_小程序用例层wait_for_element_deny(self):
+        res = run(write_payload("tests/mini/test_ui_mini_flight.py",
+                                content='def test_x(page):\n    page.wait_for_element(".toast", timeout=5000)\n'))
+        assert res.decision == "deny"
+
+    def test_小程序用例层调语义方法放行(self):
+        content = ('def test_x(flight_page):\n'
+                   '    flight_page.search("上海", "北京")\n'
+                   '    assert flight_page.result_count() == 2\n')
+        assert run(write_payload("tests/mini/test_ui_mini_flight.py", content=content)).decision == "allow"
+
+    def test_小程序PO层sleep仍deny(self):
+        res = run(write_payload("pages_mp/base_mini_page.py",
+                                content='import time\ndef wait(self):\n    time.sleep(1)\n'))
+        assert res.decision == "deny"
+        assert res.rule_id == "R-HL-002"
+
+
+class TestR_HL_范围边界:
+    """退化回归：扩大扫描范围不得波及被测产品代码与非测试目录。"""
+
+    def test_被测小程序产品代码不判定(self):
+        # miniapp/ 是 WXML/JS 产品代码，硬约束由前端 owner 规范管，本钩子不得介入
+        content = 'const BASE_URL = "http://127.0.0.1:8000";\nwx.navigateTo({url: "/pages/x"});\n'
+        assert run(write_payload("miniapp/config/env.js", content=content)).decision == "allow"
+
+    def test_产品代码目录下的python也不判定(self):
+        assert run(write_payload("backend/flight.py",
+                                 content='import time\ntime.sleep(1)\n')).decision == "allow"
+
+    def test_tools目录sleep仍放行(self):
+        assert run(write_payload("tools/x.py", content='import time\ntime.sleep(1)\n')).decision == "allow"
+
+
 class TestR_HL_002硬等待:
     def test_time_sleep_deny(self):
         res = run(write_payload("tests/test_a.py",
