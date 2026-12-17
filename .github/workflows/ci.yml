@@ -15,6 +15,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # 静态门禁 job：纯 AST 扫描，秒级出结果，不装 Flutter/不启后端/不开浏览器。
+  # 与 smoke / test-and-report 并行，命中即阻断整条流水线。
+  static-gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # R-VISUAL-001：用例禁止裸 screenshot，必须走 VisualAssert（守护 TESTUI-2026-0001）
+      - name: Visual assertion timing gate
+        run: python -m framework.gates.visual_timing --tests-dir tests
+
   # 快筛 job：只跑 tier=smoke（19 条），与全量 job 并行，约 3~4 分钟先给出反馈
   # 不发布报告、不碰 gh-pages，与 test-and-report 无并发冲突
   smoke:
