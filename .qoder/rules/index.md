@@ -26,6 +26,7 @@
 | R-HL-002 | hard-limits.md（第 2 条） | tests/** + pages/** | 是 | `qa_hooks/hard_limits.py` | platform | 2026-12-01 |
 | R-HL-003 | hard-limits.md（第 3 条） | tests/** | 是 | `qa_hooks/hard_limits.py` | platform | 2026-12-01 |
 | R-HL-004 | hard-limits.md（第 4 条） | 造数脚本 | 是 | 不可自动校验（幂等需运行两次比对数据，人工评审 + /test.run 复跑） | travel-qa | 2026-12-01 |
+| R-HL-005 | hard-limits.md（第 5 条） | tests/** + pages/** | 是 | `framework/gates/visual_timing.py` | travel-qa | 2026-12-17 |
 | R-DOC-001 | docs/documentation.md#frontmatter | docs/** | 是 | `tools/docs_lint.py` | devrel | 2026-12-01 |
 | R-KB-001 | common/knowledge.md#条目可判定 | knowledge/** | 是 | `tools/build_kb_index.py` | travel-qa | 2026-12-01 |
 | R-KB-002 | common/knowledge.md#反哺闭环 | knowledge/** | 是 | `tools/check_kb_sync.py` | travel-qa | 2026-12-01 |
