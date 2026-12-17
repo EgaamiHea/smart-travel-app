@@ -36,6 +36,11 @@ jobs:
         continue-on-error: true
         run: python -m framework.gates.visual_timing --tests-dir tests
 
+      # canary 到期守卫：2026-12-24 后若上一步仍挂着 continue-on-error 则硬阻断，
+      # 逼着 owner 删豁免转正式门禁或改期留痕（避免 canary 无限期挂“临时”）。
+      - name: Canary expiry guard (R-HL-005)
+        run: python tools/check_canary_expiry.py --workflow .github/workflows/ci.yml --deadline 2026-12-24 --marker framework.gates.visual_timing
+
   # 快筛 job：只跑 tier=smoke（19 条），与全量 job 并行，约 3~4 分钟先给出反馈
   # 不发布报告、不碰 gh-pages，与 test-and-report 无并发冲突
   smoke:
