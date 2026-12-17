@@ -14,13 +14,17 @@
       "due": "2026-12-23",
       "file": "knowledge/incidents/2026/TESTUI-2026-0001.md",
       "feedback": {
-        "rules": [],
+        "rules": [
+          "R-HL-005"
+        ],
         "cases": [
           "tests/ui/test_ui_flight.py"
         ],
-        "gates": []
+        "gates": [
+          "framework/gates/visual_timing.py"
+        ]
       },
-      "feedback_count": 1
+      "feedback_count": 3
     }
   ]
 }
