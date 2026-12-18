@@ -36,7 +36,9 @@ def test_hotel_order_pay_checkout_review_full_chain(page):
     hotel_page.search()
     hotel_page.order_first()
     hotel_page.pay()
+    hotel_page.expect_pay_status("CONFIRMED")
     hotel_page.checkout()
+    hotel_page.expect_checkout_status("COMPLETED")
     hotel_page.review()
     actual = hotel_page.hotel_count_text()
     assert actual == "酒店列表（3）", \

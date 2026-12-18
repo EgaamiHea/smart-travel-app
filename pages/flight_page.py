@@ -75,9 +75,17 @@ class FlightPage(BasePage):
         self._pay_btn.click()
         self.expect_message("支付成功")
 
+    def expect_pay_status(self, status: str):
+        """断言支付结果提示含指定订单状态（dart 渲染「支付成功，状态：{status}」）。"""
+        self.expect_message("支付成功，状态：{}".format(status))
+
     def refund(self):
         self._refund_btn.click()
         self.expect_message("退票成功")
+
+    def expect_refund_amount(self, amount: int):
+        """断言退票结果提示含指定退款金额（dart 渲染「退票成功，退款：{amount} 元」）。"""
+        self.expect_message("退票成功，退款：{} 元".format(amount))
 
     def flight_count_text(self) -> str:
         """返回航班列表标题文本，如「航班列表（2）」，供用例断言实际值。"""

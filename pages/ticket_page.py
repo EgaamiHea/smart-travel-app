@@ -41,13 +41,25 @@ class TicketPage(BasePage):
         self._buy_btn.click()
         self.expect_message("下单成功")
 
+    def expect_order_total(self, amount: int):
+        """断言下单结果提示含指定总价（dart 渲染「下单成功：…，总价 {amount} 元」）。"""
+        self.expect_message("总价 {} 元".format(amount))
+
     def pay(self):
         self._pay_btn.click()
         self.expect_message("支付成功")
 
+    def expect_pay_status(self, status: str):
+        """断言支付结果提示含指定订单状态（dart 渲染「支付成功，状态：{status}」）。"""
+        self.expect_message("支付成功，状态：{}".format(status))
+
     def refund(self):
         self._refund_btn.click()
         self.expect_message("退款成功")
+
+    def expect_refund_amount(self, amount: int):
+        """断言退款结果提示含指定退款金额（dart 渲染「退款成功：{amount} 元」）。"""
+        self.expect_message("退款成功：{} 元".format(amount))
 
     def ticket_count_text(self) -> str:
         """返回门票列表标题文本，如「门票列表（3）」，供用例断言实际值。"""

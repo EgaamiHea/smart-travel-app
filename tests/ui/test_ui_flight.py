@@ -13,6 +13,10 @@ from pages.visual_assert import VisualAssert
 
 pytestmark = pytest.mark.domain("travel-booking")
 
+# 契约常量（docs/api_flight_contract.md）：期望值以契约为准、用算式引用而非裸数字
+FARE = 680           # MU5101 经济舱票价
+REFUND_RATE = 0.8    # 机票退款比例（退票退 80%，向下取整）
+
 
 @pytest.mark.tier("smoke")
 @pytest.mark.trace(contract="travel-v0.1", req="TC-1501")
@@ -44,7 +48,9 @@ def test_flight_order_pay_refund_full_chain(page):
     flight_page.search()
     flight_page.order_mu5101()
     flight_page.pay()
+    flight_page.expect_pay_status("ISSUED")
     flight_page.refund()
+    flight_page.expect_refund_amount(int(FARE * REFUND_RATE))
     actual = flight_page.flight_count_text()
     assert actual == "航班列表（2）", \
         "全链路完成后航班列表应仍展示 2 条，实际 {}".format(actual)

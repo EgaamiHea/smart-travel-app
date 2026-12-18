@@ -46,11 +46,19 @@ class HotelPage(BasePage):
         self._pay_btn.click()
         self.expect_message("支付成功")
 
+    def expect_pay_status(self, status: str):
+        """断言支付结果提示含指定订单状态（dart 渲染「支付成功，状态：{status}」）。"""
+        self.expect_message("支付成功，状态：{}".format(status))
+
     def checkout(self):
         """入住完成：CONFIRMED -> COMPLETED，随后出现点评按钮。"""
         self._checkout_btn.click()
         self.expect_message("入住完成")
         expect(self._review_btn).to_be_visible(timeout=15_000)
+
+    def expect_checkout_status(self, status: str):
+        """断言入住结果提示含指定订单状态（dart 渲染「入住完成，状态：{status}」）。"""
+        self.expect_message("入住完成，状态：{}".format(status))
 
     def checkout_without_pay(self):
         """未支付直接入住，应被状态机拦截（异常用例）。"""

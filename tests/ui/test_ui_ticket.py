@@ -6,6 +6,12 @@ from pages.ticket_page import TicketPage
 
 pytestmark = pytest.mark.domain("travel-booking")
 
+# 契约常量（docs/api_ticket_contract.md）：期望值用算式引用而非裸数字
+TICKET_PRICE = 575   # 上海迪士尼门票单价
+TICKET_QTY = 1       # 默认购买数量
+TICKET_TOTAL = TICKET_PRICE * TICKET_QTY   # 下单总价 = 单价 × 数量
+# 退款全额条件：游玩日 2026-12-21（dart 默认）距当前 ≥2 天 → refund_full（backend/ticket.py），退款=总价
+
 
 @pytest.mark.tier("smoke")
 @pytest.mark.trace(contract="travel-v0.1", req="TC-1521")
@@ -35,8 +41,11 @@ def test_ticket_buy_pay_refund_full_chain(page):
     ticket_page.open()
     ticket_page.search()
     ticket_page.buy_first()
+    ticket_page.expect_order_total(TICKET_TOTAL)
     ticket_page.pay()
+    ticket_page.expect_pay_status("ISSUED")
     ticket_page.refund()
+    ticket_page.expect_refund_amount(TICKET_TOTAL)
     actual = ticket_page.ticket_count_text()
     assert actual == "门票列表（3）", \
         "全链路完成后门票列表应仍展示 3 个，实际 {}".format(actual)
