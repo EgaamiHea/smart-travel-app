@@ -20,7 +20,7 @@ class TestR_HL_001定位器:
         assert res.decision == "deny"
 
     def test_页面层locator放行(self):
-        assert run(write_payload("pages/flight_page.py",
+        assert run(write_payload("tests/ui/pages/flight_page.py",
                                  content='class FlightPage:\n    BTN = "#btn"\n')).decision == "allow"
 
     def test_语义方法不误伤(self):
@@ -30,10 +30,10 @@ class TestR_HL_001定位器:
 
 
 class TestR_HL_001小程序端:
-    """pages_mp/（minium PO 层）与 tests/mini/（小程序用例层）纳入 R-HL-001。
+    """tests/mini/pages/（minium PO 层）与 tests/mini/（小程序用例层）纳入 R-HL-001。
 
     口径见 docs/小程序自动化测试方案.md 第 7 节：用例文件内出现
-    get_element( / wait_for_element( 判红，selector 只能集中在 pages_mp/。
+    get_element( / wait_for_element( 判红，selector 只能集中在 tests/mini/pages/。
     """
 
     def test_小程序PO层get_element放行(self):
@@ -41,7 +41,7 @@ class TestR_HL_001小程序端:
                    '    BTN_SEARCH = "#btn-search"\n'
                    '    def search(self):\n'
                    '        return self.page.wait_for_element(self.BTN_SEARCH)\n')
-        assert run(write_payload("pages_mp/flight_mini_page.py", content=content)).decision == "allow"
+        assert run(write_payload("tests/mini/pages/flight_mini_page.py", content=content)).decision == "allow"
 
     def test_小程序用例层get_element_deny(self):
         res = run(write_payload("tests/mini/test_ui_mini_flight.py",
@@ -61,7 +61,7 @@ class TestR_HL_001小程序端:
         assert run(write_payload("tests/mini/test_ui_mini_flight.py", content=content)).decision == "allow"
 
     def test_小程序PO层sleep仍deny(self):
-        res = run(write_payload("pages_mp/base_mini_page.py",
+        res = run(write_payload("tests/mini/pages/base_mini_page.py",
                                 content='import time\ndef wait(self):\n    time.sleep(1)\n'))
         assert res.decision == "deny"
         assert res.rule_id == "R-HL-002"
@@ -73,10 +73,10 @@ class TestR_HL_范围边界:
     def test_被测小程序产品代码不判定(self):
         # miniapp/ 是 WXML/JS 产品代码，硬约束由前端 owner 规范管，本钩子不得介入
         content = 'const BASE_URL = "http://127.0.0.1:8000";\nwx.navigateTo({url: "/pages/x"});\n'
-        assert run(write_payload("miniapp/config/env.js", content=content)).decision == "allow"
+        assert run(write_payload("apps/miniapp/config/env.js", content=content)).decision == "allow"
 
     def test_产品代码目录下的python也不判定(self):
-        assert run(write_payload("backend/flight.py",
+        assert run(write_payload("apps/backend/flight.py",
                                  content='import time\ntime.sleep(1)\n')).decision == "allow"
 
     def test_tools目录sleep仍放行(self):
@@ -91,7 +91,7 @@ class TestR_HL_002硬等待:
         assert res.rule_id == "R-HL-002"
 
     def test_页面层sleep也deny(self):
-        res = run(write_payload("pages/flight_page.py",
+        res = run(write_payload("tests/ui/pages/flight_page.py",
                                 content='import time\ndef wait():\n    time.sleep(1)\n'))
         assert res.decision == "deny"
 
@@ -137,11 +137,11 @@ class TestR_CASE_004易变选择器:
         assert res.rule_id == "R-CASE-004"
 
     def test_页面层h1定位器deny(self):
-        res = run(write_payload("pages/x_page.py", content='TITLE = "h1.title"\n'))
+        res = run(write_payload("tests/ui/pages/x_page.py", content='TITLE = "h1.title"\n'))
         assert res.decision == "deny"
 
     def test_data_testid放行(self):
-        assert run(write_payload("pages/x_page.py",
+        assert run(write_payload("tests/ui/pages/x_page.py",
                                  content='TITLE = "[data-testid=order-no]"\n')).decision == "allow"
 
 

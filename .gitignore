@@ -18,4 +18,4 @@ artifacts/
 .idea/
 
 # 微信开发者工具本地私有配置（appid/测试号、编译开关随个人环境变化，不入库）
-miniapp/project.private.config.json
+apps/miniapp/project.private.config.json

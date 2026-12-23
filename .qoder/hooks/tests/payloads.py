@@ -1,4 +1,4 @@
-"""共享 payload 构造器（独立模块，避免与仓库根 conftest 模块名冲突）。"""
+"""共享 payload 构造器（独立模块，避免与tests/conftest.py 模块名冲突）。"""
 
 
 def write_payload(path, content="", tool="Write"):

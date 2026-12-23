@@ -8,7 +8,7 @@ import re
 
 from playwright.sync_api import Page, expect
 
-from pages.base_page import BasePage
+from tests.ui.pages.base_page import BasePage
 
 # Mock 造数固定门票（上海）：迪士尼 575/夜游一日游 158/马戏城 280
 _TICKET_LIST_TITLE = "门票列表"

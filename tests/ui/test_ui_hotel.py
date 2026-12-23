@@ -2,7 +2,7 @@
 """酒店页 UI 用例（PO 分层见 pages/hotel_page.py；用例层零 locator）。"""
 import pytest
 
-from pages.hotel_page import HotelPage
+from tests.ui.pages.hotel_page import HotelPage
 
 pytestmark = pytest.mark.domain("travel-booking")
 

@@ -18,7 +18,7 @@ def test_search_flights_success(api):
 
 class Test路径判定:
     @pytest.mark.parametrize("path,expected", [
-        ("tests/test_flight.py", True),
+        ("tests/api/test_flight.py", True),
         ("tests/ui/test_login.py", True),
         ("tests/conftest.py", False),
         ("pages/flight_page.py", False),

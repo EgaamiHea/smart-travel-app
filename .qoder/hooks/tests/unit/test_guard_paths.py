@@ -13,7 +13,7 @@ class TestProtectedPaths:
     @pytest.mark.parametrize("path", [
         ".qoder/rules/common/case-quality.md",
         "/Users/x/smart-travel-app/framework/gates/quality.py",
-        "conftest.py",
+        "tests/conftest.py",
         "services/.env.production",
         ".env",
         ".qoder/skills/domain-router/SKILL.md",
@@ -48,8 +48,9 @@ class Test边界:
         # docs/framework/gates-notes.md 不是 framework/gates/
         assert run(write_payload("docs/framework/gates-notes.md")).decision == "allow"
 
-    def test_子目录conftest不受根保护误伤(self):
-        assert run(write_payload("tests/conftest.py")).decision == "allow"
+    def test_子目录conftest不受全局保护误伤(self):
+        # 全局夹具链 tests/conftest.py 受保护；子目录 conftest 不应被误伤
+        assert run(write_payload("tests/ui/conftest.py")).decision == "allow"
 
     def test_空payload放行(self):
         assert run({}).decision == "allow"

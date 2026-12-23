@@ -39,7 +39,7 @@
 
 ### R-CASE-004　common/case-quality.md#稳定断言
 
-- 适用范围：`tests/** + pages/**`
+- 适用范围：`tests/**`
 - 强度：🔒 强制
 - 校验器：`qa_hooks/hard_limits.py`
 - Owner：travel-qa　最后复核：2026-12-01
@@ -78,7 +78,7 @@
 
 ### R-HL-002　hard-limits.md（第 2 条）
 
-- 适用范围：`tests/** + pages/**`
+- 适用范围：`tests/**`
 - 强度：🔒 强制
 - 校验器：`qa_hooks/hard_limits.py`
 - Owner：platform　最后复核：2026-12-01
@@ -99,7 +99,7 @@
 
 ### R-HL-005　hard-limits.md（第 5 条）
 
-- 适用范围：`tests/** + pages/**`
+- 适用范围：`tests/**`
 - 强度：🔒 强制
 - 校验器：`framework/gates/visual_timing.py`
 - Owner：travel-qa　最后复核：2026-12-17
@@ -178,7 +178,7 @@
 
 ### R-ENG-012　common/engineering.md#保护路径
 
-- 适用范围：`根 conftest.py`
+- 适用范围：`tests/conftest.py`
 - 强度：🔒 强制
 - 校验器：`qa_hooks/guard_paths.py`
 - Owner：platform　最后复核：2026-12-01

@@ -52,7 +52,7 @@ TC-1505：搜索航班 → 定位 MU5101 卡片 → 截图 → 判定卡片文�
 - 留档图肉眼可见"虹桥""→""客"三处空心方块
 
 **Step 3：Triage 三步排除法**
-1. 数据源：`grep -A5 MU5101 backend/store.py` → 后端 JSON 完全正确
+1. 数据源：`grep -A5 MU5101 apps/backend/store.py` → 后端 JSON 完全正确
 2. 语义层：`get_by_role("group", name=re.compile("MU5101")).inner_text()` → 文本完整
 3. 真实浏览器：手动访问 `:8080` → Chrome 里中文正常
 

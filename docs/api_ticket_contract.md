@@ -1,3 +1,11 @@
+---
+title: 门票玩乐接口契约草案
+owner: order-qa
+status: draft
+last_reviewed: 2026-12-08
+scope: docs/api_ticket_contract.md
+---
+
 # 门票玩乐接口契约草案 v0.1
 
 > 本契约为测试侧起草的接口约定，作为 Mock 后端实现与用例断言的唯一基准。

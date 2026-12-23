@@ -1,7 +1,8 @@
 """依赖与分层护栏。规则：R-ENG-001
 
-- tests/ 禁止 import requests/httpx/urllib.request：HTTP 调用必须走 apis/ 封装层
+- tests/ 禁 import requests/httpx/urllib.request：HTTP 调用必须走 tests/api/clients 封装层
   （本仓复用 Playwright APIRequestContext，不引入额外 HTTP 依赖）。
+  注：clients 封装层现位于 tests/api/clients/，属封装层而非用例层，豁免本护栏。
 - requirements.txt 变更 → ask：新增依赖需说明用途并登记注释（单一依赖清单约定）。
 """
 
@@ -15,6 +16,8 @@ from .base import HookResult, get_content, get_path, is_pre_write
 from ._ast import imported_modules
 
 CASE_FILE = re.compile(r"^tests/(.*/)?[\w\-.]+\.py$")
+#: 封装层（重组后位于 tests/api/clients/）：允许自带 HTTP 能力，不归“用例层”约束
+CLIENT_FILE = re.compile(r"^tests/api/clients/[\w\-.]+\.py$")
 FORBIDDEN_IMPORTS: FrozenSet[str] = frozenset({"requests", "httpx", "urllib.request", "aiohttp"})
 
 
@@ -32,7 +35,7 @@ def run(payload: dict) -> HookResult:
             hint="新增依赖必须 == 精确版本 + 注释用途，并说明为何现有依赖无等价能力。",
         )
 
-    if not CASE_FILE.match(path):
+    if not (CASE_FILE.match(path) and not CLIENT_FILE.match(path)):
         return HookResult()
     content = get_content(payload)
     if not content.strip():
@@ -49,7 +52,7 @@ def run(payload: dict) -> HookResult:
         return HookResult(
             decision="deny", rule_id="R-ENG-001",
             reason=f"{path} 直接 import {','.join(bad)}",
-            hint="HTTP 调用收敛到 apis/ 层（复用 Playwright APIRequestContext），"
+            hint="HTTP 调用收敛到 tests/api/clients 层（复用 Playwright APIRequestContext），"
                  "用例层只调 OrderApi 等语义化方法。",
             metadata={"imports": bad},
         )

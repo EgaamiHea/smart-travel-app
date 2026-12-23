@@ -6,7 +6,7 @@ LLM 供应商为 DeepSeek（后端代理）。自动化测试环境约定：back
 """
 import pytest
 
-from pages.ai_page import AiPage
+from tests.ui.pages.ai_page import AiPage
 
 pytestmark = pytest.mark.domain("travel-booking")
 

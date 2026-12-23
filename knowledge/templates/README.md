@@ -20,7 +20,7 @@ detection_gap: |
   逐层说明用例层/断言层/数据层各自的缺口。
 feedback:
   rules: [R-XXX-NNN]
-  cases: [tests/test_xxx.py]
+  cases: [tests/api/test_xxx.py]
   gates: [.qoder/hooks/src/qa_hooks/xxx.py]
 ---
 

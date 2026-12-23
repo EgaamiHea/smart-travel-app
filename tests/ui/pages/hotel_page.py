@@ -8,7 +8,7 @@ import re
 
 from playwright.sync_api import Page, expect
 
-from pages.base_page import BasePage
+from tests.ui.pages.base_page import BasePage
 
 # Mock 造数固定酒店（上海）：外滩悦居 5 星/虹桥商务 4 星/浦东家庭 3 星
 _HOTEL_LIST_TITLE = "酒店列表"

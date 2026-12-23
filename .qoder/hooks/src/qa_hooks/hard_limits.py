@@ -1,14 +1,14 @@
 """项目四条硬约束的进程级落地。规则：R-HL-001 / R-HL-002 / R-HL-003 / R-CASE-004
 
 回链 .qoder/rules/hard-limits.md：
-1. 定位器只能出现在 pages/（Web）或 pages_mp/（小程序）的 Page Object 类中（R-HL-001）
+1. 定位器只能出现在 pages/（Web）或 tests/mini/pages/（小程序）的 Page Object 类中（R-HL-001）
 2. 禁止 time.sleep 硬等待（R-HL-002）
 3. 环境地址/账号/Token 禁止硬编码（R-HL-003）
 4. 造数幂等（R-HL-004）无法静态判定，见 rules/index.md 的"人工评审"标注
 
 范围边界：只管**测试工程代码**（Python）。被测产品代码不在本钩子职责内——
 miniapp/ 下的 WXML/JS 由前端 owner 规范约束，且本钩子基于 Python AST，对 .js 无法判定。
-小程序端的硬约束落在 pages_mp/（PO 层）与 tests/mini/（用例层），两者均为 Python。
+小程序端的硬约束落在 tests/mini/pages/（PO 层）与 tests/mini/（用例层），两者均为 Python。
 
 另承载知识反哺门禁 R-CASE-004（源自历史故障复盘：example.com 改版致 h1 断言失效）：
 UI 定位/断言禁止依赖易变结构标签（h1~h6 开头的 CSS 选择器）。
@@ -25,8 +25,8 @@ from typing import List, Tuple
 from .base import HookResult, get_content, get_path, is_pre_write
 
 CASE_FILE = re.compile(r"^tests/(.*/)?[\w\-.]+\.py$")
-#: PO 层：pages/ 为 Web（Playwright），pages_mp/ 为小程序（minium）
-PAGE_FILE = re.compile(r"^(?:pages|pages_mp)/[\w\-.]+\.py$")
+#: PO 层（重组后）：tests/ui/pages 为 Web（Playwright），tests/mini/pages 为小程序（minium）
+PAGE_FILE = re.compile(r"^tests/(?:ui|mini)/pages/[\w\-.]+\.py$")
 
 #: 用例层禁止出现的定位器方法名（按 AST 属性名精确判定，避免前缀误报）
 LOCATOR_METHODS = frozenset({
@@ -34,7 +34,7 @@ LOCATOR_METHODS = frozenset({
     "locator", "get_by_role", "get_by_text", "get_by_label", "get_by_placeholder",
     "get_by_test_id", "get_by_alt_text", "get_by_title",
     "query_selector", "query_selector_all",
-    # minium（小程序端）：selector 同样只能进 pages_mp/ 的 PO 类
+    # minium（小程序端）：selector 同样只能进 tests/mini/pages/ 的 PO 类
     "get_element", "get_elements", "wait_for_element",
 })
 #: 易变结构标签选择器（h1~h6 开头），知识反哺 R-CASE-004
@@ -53,8 +53,9 @@ def run(payload: dict) -> HookResult:
     path = get_path(payload)
     if not path:
         return HookResult()
-    in_tests = bool(CASE_FILE.match(path))
     in_pages = bool(PAGE_FILE.match(path))
+    # PO 目录现位于 tests/ 下，须从"用例层"判定中排除，否则其合法 selector 会被误判 R-HL-001
+    in_tests = bool(CASE_FILE.match(path)) and not in_pages
     if not (in_tests or in_pages):
         return HookResult()
     content = get_content(payload)
@@ -80,7 +81,7 @@ def run(payload: dict) -> HookResult:
                 and node.func.attr in LOCATOR_METHODS):
             problems.append((
                 "R-HL-001", f"{path}(L{node.lineno}) 用例层出现定位器调用 .{node.func.attr}(...)",
-                "定位器只能放 pages/（Web）或 pages_mp/（小程序）的 Page Object 类中，"
+                "定位器只能放 tests/ui/pages（Web）或 tests/mini/pages（小程序）的 Page Object 类中，"
                 "用例层只调语义化方法。"))
         # 字符串字面量检查（跳过 docstring，避免说明文字误判）
         if isinstance(node, ast.Constant) and isinstance(node.value, str) and node not in docstrings:

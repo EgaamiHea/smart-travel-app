@@ -33,7 +33,7 @@ scope: docs/README.md
 | [小程序缺陷提报练习-任务卷.md](小程序缺陷提报练习-任务卷.md) | T1~T6 练习任务卷，**不含答案** |
 | [小程序已知缺陷-答案卷.md](小程序已知缺陷-答案卷.md) | 6 真 + 2 假缺陷的位置、根因、捕获矩阵、反向验证实验 |
 
-被测工程本体在仓库根的 [../miniapp/README.md](../miniapp/README.md)，不在 docs/ 下。
+被测工程本体在仓库根的 [../apps/miniapp/README.md](../apps/miniapp/README.md)，不在 docs/ 下。
 
 ## 手册、复盘与专题
 

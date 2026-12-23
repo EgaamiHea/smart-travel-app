@@ -29,7 +29,7 @@ MU5101 ▯▯T2 ▯ 首都T2
 08:00-10:20 东方航空 空▯A320
 ```
 
-对照 `backend/store.py:14-18` 造数：
+对照 `apps/backend/store.py:14-18` 造数：
 ```
 "dep_airport": "虹桥T2", "arr_airport": "首都T2", "aircraft": "空客A320"
 ```
@@ -41,7 +41,7 @@ MU5101 ▯▯T2 ▯ 首都T2
 ## 二、Triage：三步排除法
 
 ### 步骤 1：核对数据源
-`grep -A5 "MU5101" backend/store.py` → 后端返回的 JSON 字符串完全正确。
+`grep -A5 "MU5101" apps/backend/store.py` → 后端返回的 JSON 字符串完全正确。
 
 ### 步骤 2：核对 DOM 语义层
 Playwright 打开页面后：

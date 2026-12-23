@@ -7,7 +7,7 @@
 from playwright.sync_api import Page, expect
 import re
 
-from pages.base_page import BasePage
+from tests.ui.pages.base_page import BasePage
 
 # Mock 造数固定航线（上海→北京）：MU5101 经济舱有票，CA1832 余票为 0
 _FLIGHT_LIST_TITLE = "航班列表"

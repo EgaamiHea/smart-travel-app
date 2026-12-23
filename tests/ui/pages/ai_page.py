@@ -6,7 +6,7 @@
 """
 from playwright.sync_api import Page, expect
 
-from pages.base_page import BasePage
+from tests.ui.pages.base_page import BasePage
 
 # mock 模式（未配 key）上海行程模板固定 3 天
 _ITINERARY_FIRST_DAY = "第一天"

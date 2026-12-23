@@ -26,7 +26,7 @@ def helper_not_a_case(page):
 '''
 
 CLEAN_SRC = '''
-from pages.visual_assert import VisualAssert
+from tests.ui.pages.visual_assert import VisualAssert
 
 
 def test_good_uses_visual_assert(page, flight_page):

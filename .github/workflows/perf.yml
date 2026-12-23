@@ -36,7 +36,7 @@ jobs:
 
       - name: Start mock backend
         run: |
-          nohup python -m backend.app > /tmp/backend.log 2>&1 &
+          nohup python -m apps.backend.app > /tmp/backend.log 2>&1 &
           for i in $(seq 1 30); do
             curl -sf http://127.0.0.1:8000/healthz > /dev/null && break
             sleep 1
@@ -48,13 +48,13 @@ jobs:
           USERS: ${{ inputs.users }}
           DURATION: ${{ inputs.duration }}
         run: |
-          locust -f perf/locustfile.py --host http://127.0.0.1:8000 \
+          locust -f tests/perf/locustfile.py --host http://127.0.0.1:8000 \
             --headless -u "$USERS" -r 5 -t "$DURATION" \
-            --csv perf/result --html perf/report.html
+            --csv tests/perf/result --html tests/perf/report.html
           # 失败率非 0 或业务断言失败时让 job 失败（locust 退出码不反映失败率）
           python - <<'EOF'
           import csv
-          with open("perf/result_stats.csv", encoding="utf-8") as f:
+          with open("tests/perf/result_stats.csv", encoding="utf-8") as f:
               rows = list(csv.DictReader(f))
           total = sum(int(r["Request Count"]) for r in rows if r["Name"] == "Aggregated")
           fails = sum(int(r["Failure Count"]) for r in rows if r["Name"] == "Aggregated")
@@ -68,5 +68,5 @@ jobs:
         with:
           name: perf-result
           path: |
-            perf/result*.csv
-            perf/report.html
+            tests/perf/result*.csv
+            tests/perf/report.html

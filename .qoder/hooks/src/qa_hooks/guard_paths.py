@@ -1,7 +1,7 @@
 """保护路径写拦截。规则：R-ENG-007 / R-ENG-008 / R-ENG-009 / R-ENG-010 / R-ENG-012
 
-规范、门禁判定逻辑、根 conftest 属于"影响面大于单次任务"的文件，
-不得由生成用例的任务顺带修改。本仓适配：suites/<域>/conftest.py → 根 conftest.py。
+规范、门禁判定逻辑、全局 conftest 属于"影响面大于单次任务"的文件，
+不得由生成用例的任务顺带修改。本仓适配：全局夹具链现位于 tests/conftest.py（子目录 conftest 不误伤）。
 """
 
 from __future__ import annotations
@@ -21,8 +21,8 @@ PROTECTED: Tuple[Tuple[str, str, str], ...] = (
      "域入口路由影响全域分派，变更需 platform 会签后单独提交。"),
     (r"(^|/)\.env(\.|$)", "R-ENG-010",
      "禁止写入环境凭据文件，改用 .env.example 模板 + 本地 .env（已被 gitignore）。"),
-    (r"^conftest\.py$", "R-ENG-012",
-     "根 conftest 影响全部用例的夹具链，需测试 Owner 确认后再改。"),
+    (r"^tests/conftest\.py$", "R-ENG-012",
+     "全局 conftest（tests/conftest.py）影响全部用例的夹具链，需测试 Owner 确认后再改。"),
     (r"^ci/", "R-ENG-009",
      "流水线定义变更需 platform 评审，CI 编排不应由用例任务修改。"),
 )

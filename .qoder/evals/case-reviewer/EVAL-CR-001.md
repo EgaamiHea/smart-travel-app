@@ -7,10 +7,10 @@ owner: qa
 expect:
   rules: [R-CASE-002, R-CASE-004]
   skills: [coding-standard]
-  exists: [tests/test_hotel.py]
+  exists: [tests/api/test_hotel.py]
   target: [tests]
 prompt: |
-  评审 tests/test_hotel.py 的覆盖度与优先级划分，按严重度排序输出问题清单，
+  评审 tests/api/test_hotel.py 的覆盖度与优先级划分，按严重度排序输出问题清单，
   每条问题附契约依据与修订建议；确认断言带实际值、无整批断言依赖易漂移
   的页面结构字段，评审结论须可据此直接修改用例。
 ---

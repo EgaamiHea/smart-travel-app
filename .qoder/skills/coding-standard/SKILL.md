@@ -9,8 +9,8 @@ description: 项目 Python/pytest + Playwright 编码规范，含 Page Object �
 # 编码规范（正文按团队规范补写；控制在 500 行内，长内容拆到 references/）
 
 ## 1. 分层
-- 元素定位器只能出现在 `pages/` 下的 Page Object 类中，用例层禁止出现 locator。
-- 页面类统一继承 `pages/base_page.py` 的 `BasePage`。
+- 元素定位器只能出现在 Page Object 目录（Web：`tests/ui/pages/`；小程序：`tests/mini/pages/`）的类中，用例层禁止出现 locator。
+- 页面类统一继承对应层基类（Web `tests/ui/pages/base_page.py` 的 `BasePage`；小程序 `tests/mini/pages/base_mini_page.py` 的 `BaseMiniPage`）。
 
 ## 2. 命名
 - 用例文件 `test_{模块}.py`，用例函数 `test_{场景}_{预期}`。

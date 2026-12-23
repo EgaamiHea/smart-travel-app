@@ -1,3 +1,11 @@
+---
+title: smart-travel 双端项目运行测试学习手册
+owner: travel-qa
+status: active
+last_reviewed: 2026-12-24
+scope: 双端（C/B）项目本地运行、三端启动顺序与接口/UI/小程序测试执行上手
+---
+
 # smart-travel 双端项目 · 运行 / 测试 / 学习手册
 
 > 适用仓库：
@@ -89,7 +97,7 @@ smart-travel-app/                      smart-corporate-travel/
 │       ├── main.dart（语义树开关）      │       ├── main.dart
 │       ├── pages/*.dart（5 页）        │       ├── pages/*.dart（5 页）
 │       └── services/api.dart          │       └── services/api.dart
-├── backend/            # Mock 后端    ├── backend/
+├── apps/backend/            # Mock 后端    ├── apps/backend/
 │   ├── app.py（入口/鉴权/CORS）        │   ├── app.py
 │   └── store.py / 业务模块             │   └── store.py
 ├── config/settings.py  # 配置单例     ├── config/settings.py
@@ -188,23 +196,23 @@ B 端 `smart-corporate-travel/.env` 仅端口不同（8001 / 8090）。
 cd /Users/lv/ven_document/TestProject/smart-travel-app
 
 # ② 构建前端产物（首次或前端代码改动后执行，约 1 分钟）
-cd app && ~/flutter/sdk/bin/flutter build web --release && cd ..
+cd apps/flutter && ~/flutter/sdk/bin/flutter build web --release && cd ..
 
 # ③ 启动 Mock 后端（后台运行，日志在 /tmp/c-backend.log）
-nohup .venv/bin/python -m backend.app > /tmp/c-backend.log 2>&1 &
+nohup .venv/bin/python -m apps.backend.app > /tmp/c-backend.log 2>&1 &
 
 # ④ 验证后端存活（返回 {"code":0,...,"status":"UP"}）
 curl -s http://127.0.0.1:8000/healthz
 
 # ⑤ 启动静态服务器托管前端（8080）
 nohup .venv/bin/python -m http.server 8080 --bind 127.0.0.1 \
-  --directory app/build/web > /tmp/c-web.log 2>&1 &
+  --directory apps/flutter/build/web > /tmp/c-web.log 2>&1 &
 
 # ⑥ 打开页面（首次加载 wasm 约 5~15 秒，白屏属正常）
 open http://127.0.0.1:8080
 ```
 
-> 为什么是 `python -m backend.app` 而不是 `python backend/app.py`？
+> 为什么是 `python -m apps.backend.app` 而不是 `python apps/backend/app.py`？
 > backend 是包结构（用了相对导入 `from .store import ...`），必须以模块方式运行。
 
 ### 3.3 C 端手工体验脚本（照着点）
@@ -232,11 +240,11 @@ open http://127.0.0.1:8080
 
 ```bash
 cd /Users/lv/ven_document/TestProject/smart-corporate-travel
-cd app && ~/flutter/sdk/bin/flutter build web --release && cd ..
-nohup .venv/bin/python -m backend.app > /tmp/b-backend.log 2>&1 &
+cd apps/flutter && ~/flutter/sdk/bin/flutter build web --release && cd ..
+nohup .venv/bin/python -m apps.backend.app > /tmp/b-backend.log 2>&1 &
 curl -s http://127.0.0.1:8001/healthz
 nohup .venv/bin/python -m http.server 8090 --bind 127.0.0.1 \
-  --directory app/build/web > /tmp/b-web.log 2>&1 &
+  --directory apps/flutter/build/web > /tmp/b-web.log 2>&1 &
 open http://127.0.0.1:8090
 ```
 
@@ -295,8 +303,8 @@ for p in 8000 8001 8080 8090; do lsof -iTCP:$p -sTCP:LISTEN -t > /dev/null \
 | 只跑冒烟（P0） | `.venv/bin/python -m pytest tests --tier smoke -q` |
 | 只跑接口 | `.venv/bin/python -m pytest tests --ignore=tests/ui -q` |
 | 只跑 UI | `.venv/bin/python -m pytest tests/ui -q` |
-| 单文件 | `.venv/bin/python -m pytest tests/test_flight.py -q` |
-| 单用例 | `.venv/bin/python -m pytest "tests/test_flight.py::test_flight_search_default_route" -q` |
+| 单文件 | `.venv/bin/python -m pytest tests/api/test_flight.py -q` |
+| 单用例 | `.venv/bin/python -m pytest "tests/api/test_flight.py::test_flight_search_default_route" -q` |
 | 名字过滤 | `.venv/bin/python -m pytest tests -k "hotel" -q` |
 | 看用例清单不执行 | `.venv/bin/python -m pytest tests --collect-only -q`（实测不会触发自动清理，产物不会被误清） |
 | 生成 Allure 数据 | 无需传参，`pytest.ini` 的 addopts 已带 `--alluredir=artifacts/allure-results --clean-alluredir` |
@@ -312,11 +320,11 @@ for p in 8000 8001 8080 8090; do lsof -iTCP:$p -sTCP:LISTEN -t > /dev/null \
 
 | 文件 | 编号段 | 覆盖内容 |
 |---|---|---|
-| tests/test_auth.py | TC-1001 ~ TC-1011 | 登录/鉴权/账户余额/库存造数接口 |
-| tests/test_flight.py | TC-1101 ~ TC-1107 | 机票搜索/下单/支付/退票/异常（无票、参数、状态机） |
-| tests/test_hotel.py | TC-1201 ~ TC-1206 | 酒店搜索/预订/支付/入住/点评/异常 |
-| tests/test_ai.py | TC-1301 ~ TC-1303 | AI 行程 mock 模式/参数校验/天数越界回落 |
-| tests/test_ticket.py | TC-1401 ~ TC-1402 | 门票搜索+购买支付退款 |
+| tests/api/test_auth.py | TC-1001 ~ TC-1011 | 登录/鉴权/账户余额/库存造数接口 |
+| tests/api/test_flight.py | TC-1101 ~ TC-1107 | 机票搜索/下单/支付/退票/异常（无票、参数、状态机） |
+| tests/api/test_hotel.py | TC-1201 ~ TC-1206 | 酒店搜索/预订/支付/入住/点评/异常 |
+| tests/api/test_ai.py | TC-1301 ~ TC-1303 | AI 行程 mock 模式/参数校验/天数越界回落 |
+| tests/api/test_ticket.py | TC-1401 ~ TC-1402 | 门票搜索+购买支付退款 |
 
 **C 端 UI（10 条）**：test_ui_flight.py（TC-1501~1503）、test_ui_hotel.py（TC-1511~1513）、test_ui_ticket.py（TC-1521~1522）、test_ui_ai.py（TC-1531~1532）
 
@@ -409,7 +417,7 @@ C 端看四个要点：
 看什么：类内私有 locator（`self._btn = page.get_by_role(...)`）、动词方法（`search()/submit()/fill_budget()`）。
 学到：用例层零 locator 的落地方式；`_set_field` 键盘输入为什么是统一入口。
 
-**第 7 步 `tests/test_flight.py` 与 `tests/ui/test_ui_flight.py`**（15 分钟）
+**第 7 步 `tests/api/test_flight.py` 与 `tests/ui/test_ui_flight.py`**（15 分钟）
 看什么：`pytestmark` 域标记、`tier/trace` 元数据、fixture 参数注入（`flight_api` / `page`）。
 学到：13 列模板如何映射成代码（4.4 节已拆解）。
 
@@ -420,7 +428,7 @@ C 端看四个要点：
 
 Flutter Web 是 Canvas 渲染，DOM 里看不到控件——自动化能成立全靠语义树：
 
-1. **语义树开启**：`app/lib/main.dart` 中 `SemanticsBinding.instance.ensureSemantics()`，把控件语义输出成 `<flt-semantics>` DOM 节点（文本在内容或 aria-label）。
+1. **语义树开启**：`apps/flutter/lib/main.dart` 中 `SemanticsBinding.instance.ensureSemantics()`，把控件语义输出成 `<flt-semantics>` DOM 节点（文本在内容或 aria-label）。
 2. **等待就绪**：`goto` 后先等 `locator("flt-semantics").first` attached（嵌套节点必须 `.first` 防 strict 多重匹配），再等 Tab 可见 = 首帧渲染完成。首次加载含 wasm 下载需 10~20 秒，超时上限设 60 秒。
 3. **双型节点定位**：文本可能藏在两类节点里——Text 型（`get_by_text` 能匹配的列表标题/提示）与组合型（文本在 `aria-label`，只能 `get_by_label`）。所以 `BasePage._sem()` 统一写成：
 
@@ -478,7 +486,7 @@ git add -A && git commit -m "feat: xxx" && git push
 | Setup Python 3.11 | CI 环境 Python + pip 缓存 | — |
 | Install dependencies | pip install + playwright 内核 | 2.2 节 |
 | Setup Flutter 3.50.2 | 锁定与本地同版本（防语义树行为漂移） | — |
-| Build Flutter Web | 产出 app/build/web | `flutter build web --release` |
+| Build Flutter Web | 产出 apps/flutter/build/web | `flutter build web --release` |
 | Start mock backend | 起 8000/8001 + healthz 探活循环 | 3.2 节③④ |
 | Start static server | 起 8080/8090 | 3.2 节⑤ |
 | Run API + UI tests | 全量 pytest + --alluredir | 4.2 节 |

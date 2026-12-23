@@ -47,18 +47,28 @@
 
 ```
 smart-travel-app/
-├── app/                 # Flutter 客户端（flutter create 生成）
-├── backend/             # Flask Mock 后端 + AI 智能体
-├── apis/                # 接口封装层（URL 拼接与请求只允许出现在这里）
-├── pages/               # Page Object 层（定位器只允许出现在类内）
-├── config/              # Settings 单例（环境变量读取，禁止硬编码）
-├── tests/               # 业务用例（pytest.ini 的 testpaths）
-├── perf/                # 性能压测（locust 场景脚本 + 基线报告）
-├── conftest.py          # 夹具装配
-├── pytest.ini           # 收集范围、markers、Allure 落盘
-├── docs/                # 系分 + 接口契约基线
-├── requirements.txt     # 唯一依赖入口
-└── .env.example         # 环境变量模板（.env 不入库）
+├── apps/                # ① 被测系统（SUT，各端产品代码）
+│   ├── backend/         #    Flask Mock 后端 + AI 智能体
+│   ├── flutter/         #    Flutter 客户端（flutter create 生成）
+│   └── miniapp/         #    微信小程序（WXML+JS，直连 backend:8000）
+├── tests/               # ② 测试工程（pytest 的 testpaths，按分层镜像）
+│   ├── conftest.py      #    全局夹具装配
+│   ├── api/             #    接口层
+│   │   └── clients/     #      接口封装（URL 拼接与请求只允许出现在这里）
+│   ├── ui/              #    Web/Flutter UI 层
+│   │   └── pages/       #      Page Object（定位器只允许出现在类内）
+│   ├── mini/            #    小程序 minium E2E 层
+│   │   └── pages/       #      小程序 Page Object
+│   └── perf/            #    性能压测（locust 场景 + 基线报告）
+├── config/              # ③ 治理/共享：Settings 单例（环境变量读取，禁止硬编码）
+├── framework/           #    自研 pytest 插件 + 四道质量门禁
+├── tools/               #    治理脚本（索引/门禁校验）
+├── docs/                #    系分 + 接口契约基线 + 带练手册
+├── knowledge/           #    故障与经验知识条目
+├── artifacts/           #    测试产物（gitignore，不入库）
+├── pytest.ini           #    收集范围、markers、Allure 落盘
+├── requirements.txt     #    唯一依赖入口
+└── .env.example         #    环境变量模板（.env 不入库）
 ```
 
 ## 五、快速开始
@@ -68,24 +78,24 @@ smart-travel-app/
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env          # 手动填写 DEEPSEEK_API_KEY
-python -m backend.app         # 默认 127.0.0.1:8000
+python -m apps.backend.app    # 默认 127.0.0.1:8000
 
 # 2. 接口测试
-python -m pytest tests/ --tier smoke
+python -m pytest tests/api/ --tier smoke
 
 # 3. Flutter 客户端（Web 端）
-flutter run -d chrome
+cd apps/flutter && flutter run -d chrome   # 需 Flutter SDK
 
 # 4. Web UI 自动化（前置：构建并静态托管前端产物）
-cd app && flutter build web \
+cd apps/flutter && flutter build web \
   --dart-define=API_BASE_URL=http://127.0.0.1:8000 \
   --dart-define=API_TOKEN=dev-token
 cd build/web && python3 -m http.server 8080 &
-cd ../.. && python -m pytest tests/ui/ -v
+cd ../../.. && python -m pytest tests/ui/ -v
 
-# 5. 性能压测（前置：后端已启动；场景模型见 perf/README.md）
-.venv/bin/locust -f perf/locustfile.py --host http://127.0.0.1:8000 \
-    --headless -u 20 -r 5 -t 60s --csv perf/baseline
+# 5. 性能压测（前置：后端已启动；场景模型见 tests/perf/README.md）
+.venv/bin/locust -f tests/perf/locustfile.py --host http://127.0.0.1:8000 \
+    --headless -u 20 -r 5 -t 60s --csv tests/perf/baseline
 ```
 
 UI 自动化说明：被测对象为 Flutter Web 语义树（SemanticsBinding.ensureSemantics），

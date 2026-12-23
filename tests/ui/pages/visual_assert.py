@@ -15,7 +15,7 @@
    （本项目里字体刚好落地，脏图变净图），导致"判 FAIL 但留档正常"的证据链断裂。
 
 使用方式：
-    from pages.visual_assert import VisualAssert
+    from tests.ui.pages.visual_assert import VisualAssert
     va = VisualAssert(page)
     va.assert_region(flight_page.get_mu5101_card(), "卡片文字应完整可见")
 
@@ -32,7 +32,7 @@ import requests
 from playwright.sync_api import Locator, Page
 
 from config.settings import settings
-from pages.base_page import wait_canvas_fonts_settled
+from tests.ui.pages.base_page import wait_canvas_fonts_settled
 
 # 截图保存目录（artifacts 下，供 Allure 附件或失败排查）
 _SCREENSHOT_DIR = pathlib.Path("artifacts/vlm-screenshots")

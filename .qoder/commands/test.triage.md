@@ -15,4 +15,4 @@ description: 失败分诊编排：收集失败证据→triage 五分类→按分
    - 契约漂移 → 差异清单交契约 Owner，用例暂不动。
 4. 复盘沉淀：确认为真实缺口的失败提示走 /kb.mine 沉淀知识条目。
 
-输入：失败用例名或 junitxml 路径（如 "/test.triage tests/test_flight.py::test_x"）。
+输入：失败用例名或 junitxml 路径（如 "/test.triage tests/api/test_flight.py::test_x"）。

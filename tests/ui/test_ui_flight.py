@@ -8,8 +8,8 @@ import re
 import pytest
 
 from config.settings import settings
-from pages.flight_page import FlightPage
-from pages.visual_assert import VisualAssert
+from tests.ui.pages.flight_page import FlightPage
+from tests.ui.pages.visual_assert import VisualAssert
 
 pytestmark = pytest.mark.domain("travel-booking")
 

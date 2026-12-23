@@ -2,7 +2,7 @@
 """门票页 UI 用例（PO 分层见 pages/ticket_page.py；用例层零 locator）。"""
 import pytest
 
-from pages.ticket_page import TicketPage
+from tests.ui.pages.ticket_page import TicketPage
 
 pytestmark = pytest.mark.domain("travel-booking")
 

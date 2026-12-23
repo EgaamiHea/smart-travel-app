@@ -78,7 +78,7 @@ def run(payload: dict) -> HookResult:
             rule_id="R-CASE-001",
             reason=f"{path}: {shown}",
             hint="为每个用例补 @pytest.mark.domain/tier/trace，示例见 "
-                 "tests/test_flight.py（trace 回链契约版本与 TC 编号）",
+                 "tests/api/test_flight.py（trace 回链契约版本与 TC 编号）",
             metadata={"problem_count": len(problems), "case_count": len(items)},
         )
     return HookResult()

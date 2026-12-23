@@ -78,12 +78,12 @@ jobs:
           cache: true
 
       - name: Build Flutter Web
-        working-directory: app
+        working-directory: apps/flutter
         run: flutter build web --release
 
       - name: Start mock backend
         run: |
-          nohup python -m backend.app > /tmp/backend.log 2>&1 &
+          nohup python -m apps.backend.app > /tmp/backend.log 2>&1 &
           for i in $(seq 1 30); do
             curl -sf http://127.0.0.1:8000/healthz > /dev/null && break
             sleep 1
@@ -93,7 +93,7 @@ jobs:
       - name: Start static server
         run: |
           nohup python -m http.server 8080 --bind 127.0.0.1 \
-            --directory app/build/web > /tmp/http.log 2>&1 &
+            --directory apps/flutter/build/web > /tmp/http.log 2>&1 &
           sleep 2
 
       - name: Run smoke tier
@@ -134,12 +134,12 @@ jobs:
           cache: true
 
       - name: Build Flutter Web
-        working-directory: app
+        working-directory: apps/flutter
         run: flutter build web --release
 
       - name: Start mock backend
         run: |
-          nohup python -m backend.app > /tmp/backend.log 2>&1 &
+          nohup python -m apps.backend.app > /tmp/backend.log 2>&1 &
           for i in $(seq 1 30); do
             curl -sf http://127.0.0.1:8000/healthz > /dev/null && break
             sleep 1
@@ -150,7 +150,7 @@ jobs:
       - name: Start static server
         run: |
           nohup python -m http.server 8080 --bind 127.0.0.1 \
-            --directory app/build/web > /tmp/http.log 2>&1 &
+            --directory apps/flutter/build/web > /tmp/http.log 2>&1 &
           sleep 2
 
       - name: Run API + UI tests
