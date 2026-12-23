@@ -28,7 +28,7 @@ def test_search_flights_oneway_success(authed_api, flight_date):
 
 ## 稳定断言（R-CASE-004，源自历史故障复盘）
 - UI 定位/断言禁止依赖易变结构标签（h1~h6 开头的 CSS 选择器）；优先 title / data-testid / 稳定文本。
-- 判定：`hard_limits.py` 对 tests/ 与 pages/ 的字符串字面量检查，命中 deny。
+- 判定：`hard_limits.py` 对 tests/（含 pages 子目录）的字符串字面量检查，命中 deny。
 
 ## 通过率度量（R-CASE-005）
 - 每次执行产出标准化度量：总用例 / 已执行 / 通过 / 失败 / 跳过 / 通过率 / 达标线 / 耗时，并落 `artifacts/metrics.json` 供看板消费。

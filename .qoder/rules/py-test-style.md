@@ -1,6 +1,6 @@
 ---
 trigger: glob
-globs: "tests/**/*.py,pages/**/*.py,conftest.py"
+globs: "tests/**/*.py"
 ---
 
 # Python 测试代码规则（仅在编辑匹配文件时生效）

@@ -15,19 +15,19 @@
 | R-ENG-009 | common/engineering.md#保护路径 | ci/** | 是 | `qa_hooks/guard_paths.py` | platform | 2026-12-01 |
 | R-ENG-010 | common/safety.md#凭据与生产 | 全仓 | 是 | `qa_hooks/guard_env.py` + `qa_hooks/secret_scan.py` | sec-qa | 2026-12-01 |
 | R-ENG-011 | common/safety.md#危险命令 | Bash 事件 | 是 | `qa_hooks/guard_env.py` | sec-qa | 2026-12-01 |
-| R-ENG-012 | common/engineering.md#保护路径 | 根 conftest.py | 是 | `qa_hooks/guard_paths.py` | platform | 2026-12-01 |
+| R-ENG-012 | common/engineering.md#保护路径 | tests/conftest.py | 是 | `qa_hooks/guard_paths.py` | platform | 2026-12-01 |
 | R-ENG-014 | common/engineering.md#agent-回归判据 | .qoder/evals/** | 是 | `tools/check_evals.py` | platform | 2026-12-01 |
 | R-ENG-015 | common/engineering.md#skills-可路由 | .qoder/skills/** | 是 | `tools/lint_skills.py` + `tools/build_skill_index.py` | platform | 2026-12-01 |
 | R-CASE-001 | common/case-quality.md#trace | tests/** | 是 | `qa_hooks/case_meta.py` | platform | 2026-12-01 |
 | R-CASE-002 | common/case-quality.md#断言密度 | tests/** | 是 | `framework/gates/quality.py` | platform | 2026-12-01 |
 | R-CASE-003 | common/case-quality.md#可识别 | tests/** | 是 | `qa_hooks/case_meta.py` | platform | 2026-12-01 |
-| R-CASE-004 | common/case-quality.md#稳定断言 | tests/** + pages/** | 是 | `qa_hooks/hard_limits.py` | travel-qa | 2026-12-01 |
+| R-CASE-004 | common/case-quality.md#稳定断言 | tests/** | 是 | `qa_hooks/hard_limits.py` | travel-qa | 2026-12-01 |
 | R-CASE-005 | common/case-quality.md#通过率度量 | tests/** | 是 | `framework/gates/pass_rate.py` | travel-qa | 2026-12-17 |
 | R-HL-001 | hard-limits.md（第 1 条） | tests/** | 是 | `qa_hooks/hard_limits.py` | platform | 2026-12-01 |
-| R-HL-002 | hard-limits.md（第 2 条） | tests/** + pages/** | 是 | `qa_hooks/hard_limits.py` | platform | 2026-12-01 |
+| R-HL-002 | hard-limits.md（第 2 条） | tests/** | 是 | `qa_hooks/hard_limits.py` | platform | 2026-12-01 |
 | R-HL-003 | hard-limits.md（第 3 条） | tests/** | 是 | `qa_hooks/hard_limits.py` | platform | 2026-12-01 |
 | R-HL-004 | hard-limits.md（第 4 条） | 造数脚本 | 是 | 不可自动校验（幂等需运行两次比对数据，人工评审 + /test.run 复跑） | travel-qa | 2026-12-01 |
-| R-HL-005 | hard-limits.md（第 5 条） | tests/** + pages/** | 是 | `framework/gates/visual_timing.py` | travel-qa | 2026-12-17 |
+| R-HL-005 | hard-limits.md（第 5 条） | tests/** | 是 | `framework/gates/visual_timing.py` | travel-qa | 2026-12-17 |
 | R-DOC-001 | docs/documentation.md#frontmatter | docs/** | 是 | `tools/docs_lint.py` | devrel | 2026-12-01 |
 | R-KB-001 | common/knowledge.md#条目可判定 | knowledge/** | 是 | `tools/build_kb_index.py` | travel-qa | 2026-12-01 |
 | R-KB-002 | common/knowledge.md#反哺闭环 | knowledge/** | 是 | `tools/check_kb_sync.py` | travel-qa | 2026-12-01 |

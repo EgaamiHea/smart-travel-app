@@ -1,13 +1,16 @@
+---
+trigger: always_on
+---
 # 通用工程规范（common/engineering）
 
 > 本文件是 R-ENG-* 规则的单一真相源；判定逻辑在 `.qoder/hooks/` 与 `framework/gates/`，此处只写可判定条款。
 
 ## 依赖（R-ENG-001）
 - 全仓唯一依赖清单 `requirements.txt`，`==` 精确版本 + 注释用途；变更触发 `deps_guard` ask。
-- 用例层（tests/）禁止 import requests/httpx/urllib.request/aiohttp；HTTP 调用一律走 `apis/` 封装层（复用 Playwright APIRequestContext）。
+- 用例层（tests/）禁止 import requests/httpx/urllib.request/aiohttp；HTTP 调用一律走 `tests/api/clients/` 封装层（复用 Playwright APIRequestContext）。
 
 ## 分层（R-ENG-007 / R-ENG-008 / R-ENG-009 / R-ENG-012）
-- 保护路径：`.qoder/rules/**`、`framework/gates/**`、`.qoder/skills/domain-router/**`、`ci/**`、根 `conftest.py`、`.env*` —— 写入触发 ask，需对应 Owner 确认。
+- 保护路径：`.qoder/rules/**`、`framework/gates/**`、`.qoder/skills/domain-router/**`、`ci/**`、全局 `tests/conftest.py`、`.env*` —— 写入触发 ask，需对应 Owner 确认。
 - 跨层复用下沉 `framework/`；用例不得 import 另一域的内部模块（当前单域，预留约束）。
 
 ## 可解析（R-ENG-003）
