@@ -18,6 +18,7 @@ _TICKET_GROUP = re.compile("上海迪士尼")
 class TicketPage(BasePage):
     def __init__(self, page: Page):
         super().__init__(page)
+        self._date_box = page.get_by_role("textbox", name="游玩日期")
         self._search_btn = page.get_by_role("button", name="搜索门票")
         self._pay_btn = page.get_by_role("button", name="支付")
         self._refund_btn = page.get_by_role("button", name="退款")
@@ -29,6 +30,14 @@ class TicketPage(BasePage):
     def open(self):
         self.goto()
         self.switch_tab("门票")
+
+    def set_visit_date(self, date: str):
+        """填写游玩日期（YYYY-MM-DD）。
+
+        dart 默认日期为写死日历值，用例须显式传动态未来日期，
+        否则越过 backend 全额退款阈值后退化为部分退款、断言必挂。
+        """
+        self._set_field(self._date_box, date)
 
     def search(self):
         """默认城市上海搜索并等待门票列表出现。"""
