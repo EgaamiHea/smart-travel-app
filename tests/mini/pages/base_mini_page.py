@@ -78,3 +78,15 @@ class BaseMiniPage(object):
             " return l.filter(function(x){ return x.path && x.path.indexOf(p)>=0; }).length; }",
             args=[path],
         ) or 0
+
+    def call_page_method(self, name):
+        """在栈顶页实例上调用一个页面方法。
+
+        用于无法用点击驱动的码路径（如原生 actionSheet 的分支选择）：模拟器里
+        minium 点不到原生弹窗项，但可直接驱动对应的页面方法，复现同一条逻辑。
+        不涉及定位器（非 selector），符合 hard-limits 分层。
+        """
+        return self._eval(
+            "function(n){ var p=getCurrentPages().pop(); if(p && p[n]) p[n](); return 1; }",
+            args=[name],
+        )

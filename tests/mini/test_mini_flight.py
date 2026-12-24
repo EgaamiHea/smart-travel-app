@@ -15,6 +15,9 @@ import pytest
 
 from tests.mini.pages.flight_mini_page import FlightMiniPage, SOLD_OUT_FLIGHT, AVAILABLE_FLIGHT
 from tests.mini.pages.order_create_mini_page import OrderCreateMiniPage
+from tests.mini.pages.order_detail_mini_page import (
+    OrderDetailMiniPage, LABEL_PENDING, LABEL_ISSUED,
+)
 
 # 合成数据，非真实 PII
 NAME = "张三"
@@ -64,4 +67,38 @@ def test_mini_order_rejects_15_digit_id_without_request(mini_app):
     assert count == 0, (
         "15 位证件号应被端上拦截、发出 0 次下单请求，实际 {} 次"
         "（前端校验形同虚设，请求已打到后端）".format(count)
+    )
+
+
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1608")
+def test_mini_pay_failure_must_not_show_issued(mini_app, flight_api, admin_api):
+    """TC-1608(D-04/#7) P1：余额不足导致支付失败后，订单详情页不得显示「已出票」。
+
+    断言写应有行为：契约成功路径「支付→ISSUED」反推失败必保持「待支付」并回滚。
+    根因 order-detail.js:77 pay() 发请求前就把界面乐观置 ISSUED，payByBalance()
+    失败分支只写提示、不回滚也不 load()。缺陷未修前应 RED。
+    """
+    TICKET_TOTAL = 680  # MU5101 ECONOMY 基线价（造数事实，见 flight PO）
+    admin_api.set_balance(TICKET_TOTAL - 1)  # 679 < 680 → 支付必被后端拒（code 3001）
+    status, body = flight_api.create_order(
+        "MU5101", "ECONOMY",
+        [{"name": "张三", "id_card": "310101199001011234"}], "13800000000")
+    assert status == 200 and body["code"] == 0, "造待支付订单失败: {}".format(body)
+    order_no = body["data"]["order_no"]
+
+    page = OrderDetailMiniPage(mini_app)
+    page.open(order_no)
+    assert page.wait_status(LABEL_PENDING), (
+        "支付前订单详情应显示「待支付」，实际 {}".format(page.status_label()))
+
+    page.run_balance_pay()
+    assert page.wait_pay_settled(), "支付后应出现结果提示，实际 #od-message 始终为空"
+
+    shown = page.status_label()
+    _, detail = flight_api.detail(order_no)
+    backend = detail["data"]["status"]
+    assert shown != LABEL_ISSUED, (
+        "支付失败后界面不得显示「已出票」：界面 statusLabel={}、后端 status={}；"
+        "根因 order-detail.js:77 pay() 乐观置 ISSUED 且失败分支未回滚".format(shown, backend)
     )
