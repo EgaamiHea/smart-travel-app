@@ -117,3 +117,20 @@ def test_flight_card_no_text_truncation(page):
     # 留档必须存在：证据链断裂（判定图与留档图不同源）曾经骗过一整轮复盘
     assert judged is not None and judged.exists(), \
         "视觉断言未落盘送模型的截图，取证链不可用"
+
+
+@pytest.mark.xfail(reason="#1 Flutter flight_page.dart:149 无 seats_left gate，售罄航班下单按钮仍可点（实测 enabled）；修复后自动 XPASS 提醒转常规用例", strict=True)
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1506")
+def test_flight_soldout_button_should_be_disabled(page):
+    """TC-1506(#1) 机票搜索_售罄航班下单入口_应不可下单 (P1)。
+
+    前置：Mock 造数 CA1832 经济舱余票为 0（store seed）。
+    应有行为：售罄航班的下单按钮应禁用/不可交互（同小程序 TC-1606 的 L2 对照）。
+    现状：Flutter flight_page.dart:149 无 seats_left gate，按钮仍可点 → 未修前 RED。
+    （提测为 xfail，保 CI 绿；Flutter 补 gate 后转 XPASS 提醒提升为常规用例。）
+    """
+    flight_page = FlightPage(page)
+    flight_page.open()
+    flight_page.search()
+    flight_page.expect_ca1832_order_disabled()

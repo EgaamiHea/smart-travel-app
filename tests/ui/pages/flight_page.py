@@ -12,6 +12,7 @@ from tests.ui.pages.base_page import BasePage
 # Mock 造数固定航线（上海→北京）：MU5101 经济舱有票，CA1832 余票为 0
 _FLIGHT_LIST_TITLE = "航班列表"
 _CABIN_BTN_MU5101 = "订 ECONOMY ¥680"
+_CABIN_BTN_CA1832 = "订 ECONOMY ¥590"  # CA1832 经济舱余票 0（store seed），售罄应有 gate 禁用
 
 
 class FlightPage(BasePage):
@@ -66,6 +67,17 @@ class FlightPage(BasePage):
         """断言 MU5101 航班卡片可见。"""
         expect(self._sem("MU5101").first).to_be_visible(
             timeout=15_000)
+
+    def expect_ca1832_order_disabled(self):
+        """断言售罄航班 CA1832（余票 0）的下单按钮处于禁用态（应有行为：不可下单）。
+
+        Flutter flight_page.dart:149 对每个舱位无条件 `onPressed: () => _order(...)`，
+        无 seats_left gate，故售罄航班按钮仍可点——未修前本断言 RED。
+        定位器留 PO（hard-limits 1），断言封装在 expect_ 方法（PO 规范）。
+        """
+        btn = self.page.get_by_role("button", name=_CABIN_BTN_CA1832)
+        expect(btn).to_be_visible(timeout=15_000)  # 先确保渲染出来（区分"未找到" vs "仍可点"）
+        expect(btn).to_be_disabled(timeout=5_000)
 
     def get_mu5101_card(self):
         """返回 MU5101 卡片区域 Locator，供视觉断言截图使用。"""

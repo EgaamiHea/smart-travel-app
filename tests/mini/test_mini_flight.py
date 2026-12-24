@@ -102,3 +102,41 @@ def test_mini_pay_failure_must_not_show_issued(mini_app, flight_api, admin_api):
         "支付失败后界面不得显示「已出票」：界面 statusLabel={}、后端 status={}；"
         "根因 order-detail.js:77 pay() 乐观置 ISSUED 且失败分支未回滚".format(shown, backend)
     )
+
+
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1609")
+def test_mini_refund_estimate_matches_backend_actual(mini_app, flight_api, admin_api):
+    """TC-1609(#6) P1：页面退款预估必须等于后端实际退款额（费率无关的内部一致性）。
+
+    不断言"预估=544"（那会把待确认的基准费率写死），只断言两个实测值相等：
+    页面 #od-estimate（format.js REFUND_RATE=0.9） 与 后端 refund 接口返回的 refund_amount
+    （flight.py int(total×0.8)）。两边费率不一致 → 预估≠实际，本用例应 RED。
+    无论 Q1 最终定 10% 还是 20%，只要两端口径对齐即可转绿。
+    """
+    admin_api.set_balance(1000)  # ≥680，保证支付成功转 ISSUED（预估行仅在 ISSUED 渲染）
+    status, body = flight_api.create_order(
+        "MU5101", "ECONOMY",
+        [{"name": "张三", "id_card": "310101199001011234"}], "13800000000")
+    assert status == 200 and body["code"] == 0, "造订单失败: {}".format(body)
+    order_no = body["data"]["order_no"]
+
+    _, pay_body = flight_api.pay(order_no, "BALANCE")
+    assert pay_body["code"] == 0, "支付应成功转 ISSUED，实际: {}".format(pay_body)
+
+    page = OrderDetailMiniPage(mini_app)
+    page.open(order_no)
+    assert page.wait_status(LABEL_ISSUED), (
+        "支付后详情应显示「已出票」，实际 {}".format(page.status_label()))
+    assert page.wait_estimate(), "ISSUED 后应渲染退款预估行，实际 #od-estimate 始终无数字"
+    estimate = page.estimate_amount()
+
+    _, refund_body = flight_api.refund(order_no)
+    assert refund_body["code"] == 0, "退票应成功，实际: {}".format(refund_body)
+    actual = refund_body["data"]["refund_amount"]
+
+    assert estimate == actual, (
+        "退款预估 {} ≠ 后端实际退款 {}（页面预估与执行结果不一致）；"
+        "根因 format.js REFUND_RATE=0.9 vs flight.py int(total×0.8)=0.8，"
+        "两侧费率口径不统一（基准费率待 Q1 确认，但两者必须相等）".format(estimate, actual)
+    )
