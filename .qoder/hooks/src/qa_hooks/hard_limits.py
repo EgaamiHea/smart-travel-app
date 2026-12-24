@@ -27,6 +27,9 @@ from .base import HookResult, get_content, get_path, is_pre_write
 CASE_FILE = re.compile(r"^tests/(.*/)?[\w\-.]+\.py$")
 #: PO 层（重组后）：tests/ui/pages 为 Web（Playwright），tests/mini/pages 为小程序（minium）
 PAGE_FILE = re.compile(r"^tests/(?:ui|mini)/pages/[\w\-.]+\.py$")
+#: 压测层（tests/perf/）：独立进程经 `locust -f` 运行，不经 pytest，不套用功能用例的
+#  URL/HTTP 分层约束（--host 由命令行传入、压测前用 requests 造数属 locust 常规实践）
+PERF_FILE = re.compile(r"^tests/perf/[\w\-.]+\.py$")
 
 #: 用例层禁止出现的定位器方法名（按 AST 属性名精确判定，避免前缀误报）
 LOCATOR_METHODS = frozenset({
@@ -54,8 +57,10 @@ def run(payload: dict) -> HookResult:
     if not path:
         return HookResult()
     in_pages = bool(PAGE_FILE.match(path))
-    # PO 目录现位于 tests/ 下，须从"用例层"判定中排除，否则其合法 selector 会被误判 R-HL-001
-    in_tests = bool(CASE_FILE.match(path)) and not in_pages
+    in_perf = bool(PERF_FILE.match(path))
+    # PO 目录现位于 tests/ 下，须从"用例层"判定中排除，否则其合法 selector 会被误判 R-HL-001；
+    # tests/perf/ 压测层同理豁免（见 PERF_FILE 注释）
+    in_tests = bool(CASE_FILE.match(path)) and not in_pages and not in_perf
     if not (in_tests or in_pages):
         return HookResult()
     content = get_content(payload)

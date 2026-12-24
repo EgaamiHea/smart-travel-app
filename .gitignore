@@ -3,6 +3,37 @@
 .env.*
 !.env.example
 
+# ---------- 密钥 / 凭据 / 私有配置（公开仓库红线，严禁入库）----------
+# 证书与私钥
+*.pem
+*.key
+*.crt
+*.cer
+*.der
+*.p12
+*.pfx
+*.jks
+*.keystore
+key.properties
+id_rsa
+id_ed25519
+*.ppk
+# 凭据/令牌类文件
+credentials
+*.credentials
+.netrc
+.npmrc
+.pypirc
+.git-credentials
+service-account*.json
+*secret*.json
+*secrets*.json
+*token*.json
+secrets.*
+# 机器相关个人配置
+local.properties
+*.local
+
 # ---------- Python ----------
 .venv/
 venv/
@@ -27,6 +58,9 @@ tmp/
 # ---------- IDE / 编辑器 ----------
 .idea/
 .vscode/
+*.iml
+*.ipr
+*.iws
 *.swp
 *~
 

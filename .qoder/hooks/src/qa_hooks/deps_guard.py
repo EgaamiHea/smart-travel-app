@@ -18,6 +18,9 @@ from ._ast import imported_modules
 CASE_FILE = re.compile(r"^tests/(.*/)?[\w\-.]+\.py$")
 #: 封装层（重组后位于 tests/api/clients/）：允许自带 HTTP 能力，不归“用例层”约束
 CLIENT_FILE = re.compile(r"^tests/api/clients/[\w\-.]+\.py$")
+#: 压测层（tests/perf/）：独立进程经 `locust -f` 运行，不经 pytest；压测前用 requests
+#  打 admin/reset 造数属 locust 常规实践（此时无 HttpUser.client 可用），豁免本护栏
+PERF_FILE = re.compile(r"^tests/perf/[\w\-.]+\.py$")
 FORBIDDEN_IMPORTS: FrozenSet[str] = frozenset({"requests", "httpx", "urllib.request", "aiohttp"})
 
 
@@ -35,7 +38,7 @@ def run(payload: dict) -> HookResult:
             hint="新增依赖必须 == 精确版本 + 注释用途，并说明为何现有依赖无等价能力。",
         )
 
-    if not (CASE_FILE.match(path) and not CLIENT_FILE.match(path)):
+    if not (CASE_FILE.match(path) and not CLIENT_FILE.match(path) and not PERF_FILE.match(path)):
         return HookResult()
     content = get_content(payload)
     if not content.strip():

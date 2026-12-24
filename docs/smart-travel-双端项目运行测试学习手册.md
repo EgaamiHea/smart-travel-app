@@ -50,7 +50,7 @@ scope: 双端（C/B）项目本地运行、三端启动顺序与接口/UI/小程
 
 ```
 ┌─────────────────────────── 用例层 tests/ ───────────────────────────┐
-│  tests/test_*.py（接口用例）      tests/ui/test_ui_*.py（UI 用例）    │
+│  tests/api/test_*.py（接口用例）  tests/ui/test_ui_*.py（UI 用例）    │
 │  · 只写业务步骤与断言，零 locator、零环境搭建                          │
 └──────────────┬────────────────────────────────────────────────────┘
                │ 通过 pytest fixture 注入依赖（不 new、不 import 被测代码）
@@ -131,13 +131,13 @@ smart-travel-app/                      smart-corporate-travel/
 ### 2.2 第一次装依赖（新机器才需要）
 
 ```bash
-cd /Users/lv/ven_document/TestProject/smart-travel-app
+cd /path/to/smart-travel-app
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m playwright install chromium
 
 # B 端重复一遍（独立 venv、独立依赖）
-cd /Users/lv/ven_document/TestProject/smart-corporate-travel
+cd /path/to/smart-corporate-travel
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m playwright install chromium
@@ -193,7 +193,7 @@ B 端 `smart-corporate-travel/.env` 仅端口不同（8001 / 8090）。
 
 ```bash
 # ① 进入仓库
-cd /Users/lv/ven_document/TestProject/smart-travel-app
+cd /path/to/smart-travel-app
 
 # ② 构建前端产物（首次或前端代码改动后执行，约 1 分钟）
 cd apps/flutter && ~/flutter/sdk/bin/flutter build web --release && cd ..
@@ -239,7 +239,7 @@ open http://127.0.0.1:8080
 ### 3.4 启动并体验 B 端（5 步）
 
 ```bash
-cd /Users/lv/ven_document/TestProject/smart-corporate-travel
+cd /path/to/smart-corporate-travel
 cd apps/flutter && ~/flutter/sdk/bin/flutter build web --release && cd ..
 nohup .venv/bin/python -m apps.backend.app > /tmp/b-backend.log 2>&1 &
 curl -s http://127.0.0.1:8001/healthz
@@ -553,8 +553,8 @@ Actions 页 → 左侧 CI → 右侧 **Run workflow** → 分支 main → Run。
 
 | 资源 | 路径/地址 |
 |---|---|
-| C 端仓库 | /Users/lv/ven_document/TestProject/smart-travel-app |
-| B 端仓库 | /Users/lv/ven_document/TestProject/smart-corporate-travel |
+| C 端仓库 | /path/to/smart-travel-app |
+| B 端仓库 | /path/to/smart-corporate-travel |
 | Flutter SDK | ~/flutter/sdk |
 | Allure CLI | /usr/local/bin/allure（JAVA_HOME→PyCharm JBR） |
 | Playwright 内核 | ~/Library/Caches/ms-playwright/chromium-1140 |

@@ -20,14 +20,14 @@
 
 ```bash
 # 0. 启动 Mock 后端（8000 端口）
-python -m backend.app
+python -m apps.backend.app
 
 # 1. GUI 调试（浏览器打开 http://localhost:8089 手调并发）
-.venv/bin/locust -f perf/locustfile.py --host http://127.0.0.1:8000
+.venv/bin/locust -f tests/perf/locustfile.py --host http://127.0.0.1:8000
 
 # 2. 无头压测（20 用户 / 60 秒，CSV 落盘）
-.venv/bin/locust -f perf/locustfile.py --host http://127.0.0.1:8000 \
-    --headless -u 20 -r 5 -t 60s --csv perf/baseline
+.venv/bin/locust -f tests/perf/locustfile.py --host http://127.0.0.1:8000 \
+    --headless -u 20 -r 5 -t 60s --csv tests/perf/baseline
 ```
 
 CI 中通过 `perf.yml` 手动触发（workflow_dispatch），不阻塞主流水线。
@@ -42,7 +42,7 @@ CI 中通过 `perf.yml` 手动触发（workflow_dispatch），不阻塞主流水
 | 稳态基线 | 20 | 60s | 6,088 | ≈101 | 4ms | 8ms | 13ms | 96ms |
 | 拐点探测 | 50 | 60s | 1,686 | ≈28 | 320ms | 450ms | 550ms | 2.1s |
 
-原始数据：`perf/baseline20_stats.csv`（20u）、`perf/baseline_stats.csv`（50u）。
+原始数据：`tests/perf/baseline20_stats.csv`（20u）、`tests/perf/baseline_stats.csv`（50u）。
 
 ## 四、结论与观察
 

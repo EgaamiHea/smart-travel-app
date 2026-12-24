@@ -9,8 +9,8 @@
 ### 1. 启后端（本仓库根执行）
 
 ```bash
-cd /Users/lv/ven_document/TestProject/smart-travel-app
-nohup .venv/bin/python -u -m backend.app > /tmp/c-backend.log 2>&1 &
+cd /path/to/smart-travel-app
+nohup .venv/bin/python -u -m apps.backend.app > /tmp/c-backend.log 2>&1 &
 curl -s http://127.0.0.1:8000/healthz     # 期望 {"code":0,...,"status":"UP"}
 ```
 

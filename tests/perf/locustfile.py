@@ -8,9 +8,9 @@
 - 酒店写闭环（权重 1）：酒店 搜索→详情→下单→支付→退订（退订归还库存与金额）
 
 运行方式：
-    GUI 调试：  locust -f perf/locustfile.py --host http://127.0.0.1:8000
-    无头压测：  locust -f perf/locustfile.py --host http://127.0.0.1:8000 \
-                    --headless -u 20 -r 5 -t 60s --csv perf/baseline
+    GUI 调试：  locust -f tests/perf/locustfile.py --host http://127.0.0.1:8000
+    无头压测：  locust -f tests/perf/locustfile.py --host http://127.0.0.1:8000 \
+                    --headless -u 20 -r 5 -t 60s --csv tests/perf/baseline
 
 环境变量：
     API_TOKEN  Mock 后端鉴权 token（默认 dev-token，与 backend 一致）
