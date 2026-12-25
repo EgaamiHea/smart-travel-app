@@ -2,7 +2,7 @@
 title: docs/ 文档目录索引
 owner: qa
 status: active
-last_reviewed: 2026-12-17
+last_reviewed: 2026-12-25
 scope: docs/README.md
 ---
 
@@ -49,6 +49,7 @@ scope: docs/README.md
 | [复盘-库存扣减.md](复盘-库存扣减.md) | 库存扣减并发问题复盘 |
 | [bug-flutter-web-cjk-render-truncation.md](bug-flutter-web-cjk-render-truncation.md) | Flutter Web 中文渲染截断缺陷分析 |
 | [面试素材-VLM假阳性诊断.md](面试素材-VLM假阳性诊断.md) | VLM 视觉断言假阳性诊断的 STAR 叙事 |
+| [架构对标-业内规范体检与持久层演进.md](架构对标-业内规范体检与持久层演进.md) | 项目逐条对标业内 OTA 工程规范/中间件的 gap 体检（A 类）+ 持久层→缓存→消息的渐进演进路线（B 类），每步标注新增测试点 |
 | [generated/rules.md](generated/rules.md) | 规则清单（生成物，改动请跑 `python -m tools.build_rules_manifest`） |
 
 ## 维护约定
