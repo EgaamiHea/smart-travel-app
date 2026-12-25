@@ -7,6 +7,8 @@
 import copy
 from datetime import datetime, timedelta
 
+from .store_backend import StoreBackend
+
 
 # ---------- 基线数据模板（只读） ----------
 _FLIGHT_TEMPLATE = [
@@ -107,8 +109,11 @@ _TICKET_TEMPLATE = [
 _BALANCE_INIT = 1000000  # 初始账户余额（元）
 
 
-class Store(object):
-    """进程内数据存储，seed() 幂等。"""
+class InMemoryStoreBackend(StoreBackend):
+    """内存版存储实现（StoreBackend 的唯一实现），seed() 幂等。
+
+    真库/分布式版可另建 `SqliteStoreBackend(StoreBackend)` 替换注入（见 P1/P3 演进）。
+    """
 
     def __init__(self):
         self.flights = []
@@ -137,4 +142,6 @@ class Store(object):
         return (datetime.now() + timedelta(minutes=minutes)).isoformat()
 
 
-store = Store()
+Store = InMemoryStoreBackend  # 向后兼容别名
+
+store = InMemoryStoreBackend()
