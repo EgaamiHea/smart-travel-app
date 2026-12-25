@@ -199,4 +199,17 @@ class InMemoryStoreBackend(StoreBackend):
 
 Store = InMemoryStoreBackend  # 向后兼容别名
 
-store = InMemoryStoreBackend()
+
+def _make_store():
+    """配置驱动注入存储实现（P3：接缝可插拔，业务蓝图无感）。
+
+    STORE_BACKEND=sqlite 时落库（默认内存版，行为与既有测试完全一致）。
+    """
+    import os
+    if os.environ.get("STORE_BACKEND", "memory").lower() == "sqlite":
+        from .sqlite_store import SqliteStoreBackend
+        return SqliteStoreBackend(os.environ.get("SQLITE_DB_PATH", "artifacts/store.db"))
+    return InMemoryStoreBackend()
+
+
+store = _make_store()
