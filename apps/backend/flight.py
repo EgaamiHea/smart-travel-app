@@ -103,10 +103,10 @@ def create_order():
     if c["seats_left"] < len(passengers):
         return err(2003, "该航班该舱位余票不足", http=409)
 
-    c["seats_left"] -= len(passengers)
+    store.change_flight_seats(flight_no, cabin, -len(passengers))
     order_no = store.next_order_no("FLT")
     total = c["price"] * len(passengers)
-    store.orders[order_no] = {
+    order = {
         "order_no": order_no, "type": "FLIGHT", "flight_no": flight_no,
         "cabin": cabin, "status": "PENDING_PAYMENT",
         "total_amount": total, "unit_price": c["price"],
@@ -114,16 +114,17 @@ def create_order():
         "ticket_nos": [], "refund_amount": 0,
         "created_at": datetime.now().isoformat(), "deadline": store.deadline(),
     }
+    store.create_order(order_no, order)
     return ok({
         "order_no": order_no, "status": "PENDING_PAYMENT",
-        "total_amount": total, "deadline": store.orders[order_no]["deadline"],
+        "total_amount": total, "deadline": order["deadline"],
     })
 
 
 @bp.route("/orders/<order_no>/pay", methods=["POST"])
 @require_token
 def pay(order_no):
-    order = store.orders.get(order_no)
+    order = store.get_order(order_no)
     if order is None or order["type"] != "FLIGHT":
         return err(2001, "订单不存在", http=404)
     if order["status"] != "PENDING_PAYMENT":
@@ -134,19 +135,19 @@ def pay(order_no):
     if pay_method not in ("BALANCE", "ALIPAY", "WECHAT"):
         return err(1001, "pay_method 取值非法")
     if pay_method == "BALANCE":
-        if store.balance < order["total_amount"]:
+        if store.get_balance() < order["total_amount"]:
             return err(3001, "账户余额不足", http=409)
-        store.balance -= order["total_amount"]
+        store.change_balance(-order["total_amount"])
 
-    order["status"] = "ISSUED"
-    order["ticket_nos"] = ["{}-{}".format(order_no, i + 1) for i in range(len(order["passengers"]))]
-    return ok({"order_no": order_no, "status": "ISSUED", "ticket_nos": order["ticket_nos"]})
+    ticket_nos = ["{}-{}".format(order_no, i + 1) for i in range(len(order["passengers"]))]
+    store.update_order(order_no, status="ISSUED", ticket_nos=ticket_nos)
+    return ok({"order_no": order_no, "status": "ISSUED", "ticket_nos": ticket_nos})
 
 
 @bp.route("/orders/<order_no>", methods=["GET"])
 @require_token
 def detail(order_no):
-    order = store.orders.get(order_no)
+    order = store.get_order(order_no)
     if order is None or order["type"] != "FLIGHT":
         return err(2001, "订单不存在", http=404)
     return ok({
@@ -160,26 +161,23 @@ def detail(order_no):
 @bp.route("/orders/<order_no>/refund", methods=["POST"])
 @require_token
 def refund(order_no):
-    order = store.orders.get(order_no)
+    order = store.get_order(order_no)
     if order is None or order["type"] != "FLIGHT":
         return err(2001, "订单不存在", http=404)
     if order["status"] != "ISSUED":
         return err(2002, "订单状态不允许退票", http=409)
-    order["status"] = "REFUNDED"
-    order["refund_amount"] = int(order["total_amount"] * 0.8)
-    store.balance += order["refund_amount"]
-    flight = _find_flight(order["flight_no"])
-    c = _find_cabin(flight, order["cabin"])
-    if c is not None:
-        c["seats_left"] += len(order["passengers"])
-    return ok({"order_no": order_no, "status": "REFUNDED", "refund_amount": order["refund_amount"]})
+    refund_amount = int(order["total_amount"] * 0.8)
+    store.update_order(order_no, status="REFUNDED", refund_amount=refund_amount)
+    store.change_balance(refund_amount)
+    store.change_flight_seats(order["flight_no"], order["cabin"], len(order["passengers"]))
+    return ok({"order_no": order_no, "status": "REFUNDED", "refund_amount": refund_amount})
 
 
 @bp.route("/orders/<order_no>/change", methods=["POST"])
 @require_token
 def change(order_no):
     """机票改签（契约 v0.2 第 6 节）：ISSUED 可改，差价多退少补。"""
-    order = store.orders.get(order_no)
+    order = store.get_order(order_no)
     if order is None or order["type"] != "FLIGHT":
         return err(2001, "订单不存在", http=404)
     if order["status"] != "ISSUED":
@@ -205,25 +203,21 @@ def change(order_no):
         return err(2003, "该航班该舱位余票不足", http=409)
 
     price_diff = (c_new["price"] - order["unit_price"]) * n
-    if price_diff > 0:
-        if store.balance < price_diff:
-            return err(3001, "账户余额不足", http=409)
-        store.balance -= price_diff
-    elif price_diff < 0:
-        store.balance += -price_diff
+    if price_diff > 0 and store.get_balance() < price_diff:
+        return err(3001, "账户余额不足", http=409)
+    if price_diff != 0:
+        store.change_balance(-price_diff)
 
     # 原航班归还座位，目标航班扣减（同航班同舱位时加减相抵）
-    old_flight = _find_flight(order["flight_no"])
-    c_old = _find_cabin(old_flight, order["cabin"]) if old_flight else None
-    if c_old is not None:
-        c_old["seats_left"] += n
-    c_new["seats_left"] -= n
+    store.change_flight_seats(order["flight_no"], order["cabin"], n)
+    store.change_flight_seats(new_flight_no, new_cabin, -n)
 
-    order["flight_no"] = new_flight_no
-    order["cabin"] = new_cabin
-    order["unit_price"] = c_new["price"]
-    order["total_amount"] += price_diff
-    order["ticket_nos"] = ["{}-{}".format(order_no, i + 1) for i in range(n)]
+    new_total = order["total_amount"] + price_diff
+    ticket_nos = ["{}-{}".format(order_no, i + 1) for i in range(n)]
+    store.update_order(
+        order_no, flight_no=new_flight_no, cabin=new_cabin,
+        unit_price=c_new["price"], total_amount=new_total, ticket_nos=ticket_nos,
+    )
     return ok({
         "order_no": order_no, "status": "ISSUED",
         "new_flight_no": new_flight_no, "price_diff": price_diff,

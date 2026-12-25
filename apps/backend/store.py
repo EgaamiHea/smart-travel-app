@@ -141,6 +141,61 @@ class InMemoryStoreBackend(StoreBackend):
     def deadline(self, minutes=30):
         return (datetime.now() + timedelta(minutes=minutes)).isoformat()
 
+    # ---- 订单仓储（内存版：直接操作 self.orders，行为等价于原先的裸读写）----
+    def get_order(self, order_no):
+        return self.orders.get(order_no)
+
+    def create_order(self, order_no, data):
+        self.orders[order_no] = data
+
+    def update_order(self, order_no, **fields):
+        order = self.orders.get(order_no)
+        if order is not None:
+            order.update(fields)
+
+    # ---- 余额 ----
+    def get_balance(self):
+        return self.balance
+
+    def set_balance(self, value):
+        self.balance = value
+
+    def change_balance(self, delta):
+        self.balance += delta
+
+    # ---- 库存 ----
+    def change_flight_seats(self, flight_no, cabin, delta):
+        for f in self.flights:
+            if f["flight_no"] == flight_no:
+                for c in f["cabins"]:
+                    if c["cabin"] == cabin:
+                        c["seats_left"] += delta
+                        return c["seats_left"]
+        return None
+
+    def change_hotel_room_stock(self, hotel_id, room_id, delta):
+        for h in self.hotels:
+            if h["hotel_id"] == hotel_id:
+                for r in h["rooms"]:
+                    if r["room_id"] == room_id:
+                        r["stock"] += delta
+                        return r["stock"]
+        return None
+
+    def change_ticket_stock(self, product_id, delta):
+        for t in self.tickets:
+            if t["product_id"] == product_id:
+                t["stock"] += delta
+                return t["stock"]
+        return None
+
+    def set_ticket_stock(self, product_id, stock):
+        for t in self.tickets:
+            if t["product_id"] == product_id:
+                t["stock"] = stock
+                return True
+        return False
+
 
 Store = InMemoryStoreBackend  # 向后兼容别名
 

@@ -102,10 +102,10 @@ def create_order():
     if product["stock"] < quantity:
         return err(1203, "库存不足", http=409)
 
-    product["stock"] -= quantity
+    store.change_ticket_stock(product_id, -quantity)
     order_no = store.next_order_no("TCK")
     total = product["price"] * quantity
-    store.orders[order_no] = {
+    order = {
         "order_no": order_no, "type": "TICKET", "product_id": product_id,
         "status": "PENDING_PAYMENT", "total_amount": total,
         "visit_date": visit_date, "quantity": quantity,
@@ -113,16 +113,17 @@ def create_order():
         "ticket_codes": [], "refund_amount": 0,
         "created_at": datetime.now().isoformat(), "deadline": store.deadline(),
     }
+    store.create_order(order_no, order)
     return ok({
         "order_no": order_no, "status": "PENDING_PAYMENT",
-        "total_amount": total, "deadline": store.orders[order_no]["deadline"],
+        "total_amount": total, "deadline": order["deadline"],
     })
 
 
 @bp.route("/orders/<order_no>/pay", methods=["POST"])
 @require_token
 def pay(order_no):
-    order = store.orders.get(order_no)
+    order = store.get_order(order_no)
     if order is None or order["type"] != "TICKET":
         return err(2001, "订单不存在", http=404)
     if order["status"] != "PENDING_PAYMENT":
@@ -132,18 +133,18 @@ def pay(order_no):
     if pay_method not in ("BALANCE", "ALIPAY", "WECHAT"):
         return err(1001, "pay_method 取值非法")
     if pay_method == "BALANCE":
-        if store.balance < order["total_amount"]:
+        if store.get_balance() < order["total_amount"]:
             return err(3001, "账户余额不足", http=409)
-        store.balance -= order["total_amount"]
-    order["status"] = "ISSUED"
-    order["ticket_codes"] = ["TK-{}-{}".format(order_no, i + 1) for i in range(order["quantity"])]
-    return ok({"order_no": order_no, "status": "ISSUED", "ticket_codes": order["ticket_codes"]})
+        store.change_balance(-order["total_amount"])
+    ticket_codes = ["TK-{}-{}".format(order_no, i + 1) for i in range(order["quantity"])]
+    store.update_order(order_no, status="ISSUED", ticket_codes=ticket_codes)
+    return ok({"order_no": order_no, "status": "ISSUED", "ticket_codes": ticket_codes})
 
 
 @bp.route("/orders/<order_no>", methods=["GET"])
 @require_token
 def order_detail(order_no):
-    order = store.orders.get(order_no)
+    order = store.get_order(order_no)
     if order is None or order["type"] != "TICKET":
         return err(2001, "订单不存在", http=404)
     return ok({
@@ -157,17 +158,15 @@ def order_detail(order_no):
 @bp.route("/orders/<order_no>/refund", methods=["POST"])
 @require_token
 def refund(order_no):
-    order = store.orders.get(order_no)
+    order = store.get_order(order_no)
     if order is None or order["type"] != "TICKET":
         return err(2001, "订单不存在", http=404)
     if order["status"] != "ISSUED":
         return err(2002, "订单状态不允许退款", http=409)
-    order["status"] = "REFUNDED"
     # 简化规则：游玩日前 48h 以上全退，48h 内退 70%
     refund_full = (datetime.strptime(order["visit_date"], "%Y-%m-%d") - datetime.now()).days >= 2
-    order["refund_amount"] = order["total_amount"] if refund_full else int(order["total_amount"] * 0.7)
-    store.balance += order["refund_amount"]
-    product = _find_product(order["product_id"])
-    if product is not None:
-        product["stock"] += order["quantity"]
-    return ok({"order_no": order_no, "status": "REFUNDED", "refund_amount": order["refund_amount"]})
+    refund_amount = order["total_amount"] if refund_full else int(order["total_amount"] * 0.7)
+    store.update_order(order_no, status="REFUNDED", refund_amount=refund_amount)
+    store.change_balance(refund_amount)
+    store.change_ticket_stock(order["product_id"], order["quantity"])
+    return ok({"order_no": order_no, "status": "REFUNDED", "refund_amount": refund_amount})

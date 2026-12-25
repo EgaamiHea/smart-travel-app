@@ -130,11 +130,11 @@ def create_order():
     if room["stock"] < rooms:
         return err(1103, "房型库存不足", http=409)
 
-    room["stock"] -= rooms
+    store.change_hotel_room_stock(hotel_id, room_id, -rooms)
     order_no = store.next_order_no("HTL")
     nights = (datetime.strptime(check_out, "%Y-%m-%d") - datetime.strptime(check_in, "%Y-%m-%d")).days
     total = room["price"] * rooms * nights
-    store.orders[order_no] = {
+    order = {
         "order_no": order_no, "type": "HOTEL", "hotel_id": hotel_id,
         "room_id": room_id, "status": "PENDING_PAYMENT",
         "total_amount": total, "guest_name": guest_name,
@@ -143,16 +143,17 @@ def create_order():
         "refund_amount": 0, "confirm_no": "",
         "created_at": datetime.now().isoformat(), "deadline": store.deadline(),
     }
+    store.create_order(order_no, order)
     return ok({
         "order_no": order_no, "status": "PENDING_PAYMENT",
-        "total_amount": total, "deadline": store.orders[order_no]["deadline"],
+        "total_amount": total, "deadline": order["deadline"],
     })
 
 
 @bp.route("/orders/<order_no>/pay", methods=["POST"])
 @require_token
 def pay(order_no):
-    order = store.orders.get(order_no)
+    order = store.get_order(order_no)
     if order is None or order["type"] != "HOTEL":
         return err(2001, "订单不存在", http=404)
     if order["status"] != "PENDING_PAYMENT":
@@ -162,18 +163,18 @@ def pay(order_no):
     if pay_method not in ("BALANCE", "ALIPAY", "WECHAT"):
         return err(1001, "pay_method 取值非法")
     if pay_method == "BALANCE":
-        if store.balance < order["total_amount"]:
+        if store.get_balance() < order["total_amount"]:
             return err(3001, "账户余额不足", http=409)
-        store.balance -= order["total_amount"]
-    order["status"] = "CONFIRMED"
-    order["confirm_no"] = "CF-{}".format(order_no)
-    return ok({"order_no": order_no, "status": "CONFIRMED", "confirm_no": order["confirm_no"]})
+        store.change_balance(-order["total_amount"])
+    confirm_no = "CF-{}".format(order_no)
+    store.update_order(order_no, status="CONFIRMED", confirm_no=confirm_no)
+    return ok({"order_no": order_no, "status": "CONFIRMED", "confirm_no": confirm_no})
 
 
 @bp.route("/orders/<order_no>", methods=["GET"])
 @require_token
 def order_detail(order_no):
-    order = store.orders.get(order_no)
+    order = store.get_order(order_no)
     if order is None or order["type"] != "HOTEL":
         return err(2001, "订单不存在", http=404)
     return ok({
@@ -189,39 +190,36 @@ def order_detail(order_no):
 @require_token
 def checkout(order_no):
     """入住完成：CONFIRMED -> COMPLETED，离店后订单才可点评。"""
-    order = store.orders.get(order_no)
+    order = store.get_order(order_no)
     if order is None or order["type"] != "HOTEL":
         return err(2001, "订单不存在", http=404)
     if order["status"] != "CONFIRMED":
         return err(2002, "订单状态不允许入住完成", http=409)
-    order["status"] = "COMPLETED"
+    store.update_order(order_no, status="COMPLETED")
     return ok({"order_no": order_no, "status": "COMPLETED"})
 
 
 @bp.route("/orders/<order_no>/cancel", methods=["POST"])
 @require_token
 def cancel(order_no):
-    order = store.orders.get(order_no)
+    order = store.get_order(order_no)
     if order is None or order["type"] != "HOTEL":
         return err(2001, "订单不存在", http=404)
     if order["status"] != "CONFIRMED":
         return err(2002, "订单状态不允许退订", http=409)
-    order["status"] = "CANCELLED"
     # 简化规则：入住前 24h 以上全退，24h 内退 50%
     refund_full = (datetime.strptime(order["check_in"], "%Y-%m-%d") - datetime.now()).days >= 1
-    order["refund_amount"] = order["total_amount"] if refund_full else int(order["total_amount"] * 0.5)
-    store.balance += order["refund_amount"]
-    hotel = _find_hotel(order["hotel_id"])
-    room = _find_room(hotel, order["room_id"])
-    if room is not None:
-        room["stock"] += order["rooms"]
-    return ok({"order_no": order_no, "status": "CANCELLED", "refund_amount": order["refund_amount"]})
+    refund_amount = order["total_amount"] if refund_full else int(order["total_amount"] * 0.5)
+    store.update_order(order_no, status="CANCELLED", refund_amount=refund_amount)
+    store.change_balance(refund_amount)
+    store.change_hotel_room_stock(order["hotel_id"], order["room_id"], order["rooms"])
+    return ok({"order_no": order_no, "status": "CANCELLED", "refund_amount": refund_amount})
 
 
 @bp.route("/orders/<order_no>/review", methods=["POST"])
 @require_token
 def review(order_no):
-    order = store.orders.get(order_no)
+    order = store.get_order(order_no)
     if order is None or order["type"] != "HOTEL":
         return err(2001, "订单不存在", http=404)
     if order["status"] != "COMPLETED":

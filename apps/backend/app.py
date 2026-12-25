@@ -102,7 +102,7 @@ def create_app():
     @app.route("/api/account/balance")
     @require_token
     def balance():
-        return ok({"balance": store.balance})
+        return ok({"balance": store.get_balance()})
 
     @app.route("/api/admin/reset", methods=["POST"])
     def reset():
@@ -118,8 +118,8 @@ def create_app():
         balance = body.get("balance")
         if not isinstance(balance, int) or balance < 0:
             return err(1001, "balance 应为非负整数")
-        store.balance = balance
-        return ok({"balance": store.balance})
+        store.set_balance(balance)
+        return ok({"balance": store.get_balance()})
 
     @app.route("/api/admin/stock", methods=["POST"])
     def set_stock():
@@ -130,10 +130,8 @@ def create_app():
         stock = body.get("stock")
         if not product_id or not isinstance(stock, int) or stock < 0:
             return err(1001, "product_id/stock 必填且 stock 非负")
-        for t in store.tickets:
-            if t["product_id"] == product_id:
-                t["stock"] = stock
-                return ok({"product_id": product_id, "stock": stock})
+        if store.set_ticket_stock(product_id, stock):
+            return ok({"product_id": product_id, "stock": stock})
         return err(1202, "商品不存在", http=404)
 
     return app
