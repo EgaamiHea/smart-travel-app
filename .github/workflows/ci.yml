@@ -99,6 +99,28 @@ jobs:
       - name: Run smoke tier
         run: python -m pytest tests --tier smoke -m "not visual" -q
 
+  # 持久层带练 job：双后端回归矩阵 + 端到端进程重启存活（tools/verify_persistence_matrix.py）。
+  # 轻量：不需 Flutter，也不需浏览器（tests/api 走 Playwright APIRequestContext，仅用 node driver）。
+  # 脚本自行起停 memory/sqlite 两个后端，退出码 0=全过；挂 CI 作独立 job，与 smoke/test 并行互不干扰。
+  persistence-drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run persistence matrix + restart drill
+        run: python tools/verify_persistence_matrix.py
+
   test-and-report:
     runs-on: ubuntu-latest
     timeout-minutes: 30
