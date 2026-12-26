@@ -101,3 +101,64 @@ def test_default_store_backend_is_memory():
     """TC-1714 未设 STORE_BACKEND 时默认注入内存版——切换是配置驱动、opt-in 的。"""
     assert isinstance(store, InMemoryStoreBackend), \
         "默认 store 应为 InMemoryStoreBackend，实际 {}（检查是否误设 STORE_BACKEND 环境变量）".format(type(store).__name__)
+
+
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1715")
+def test_data_survives_process_restart(tmp_path):
+    """TC-1715 重启不丢数据：同库文件重建实例（模拟新进程），订单/余额/库存仍在。
+
+    第二实例代表“重启后的新进程”：读同一个 .db 文件。必须保留上一进程的写入，
+    而非被启动初始化洗掉（区分于 seed() 显式重置）。
+    """
+    db = str(tmp_path / "restart.db")
+    first = SqliteStoreBackend(db)
+    first.create_order("FLT202701010001", {
+        "order_no": "FLT202701010001", "type": "FLIGHT",
+        "status": "ISSUED", "total_amount": 680, "ticket_nos": ["MU-1"],
+    })
+    first.change_flight_seats("MU5101", "ECONOMY", -3)
+    first.change_balance(-680)
+    seat_before = first.flights[0]["cabins"][0]["seats_left"]
+    bal_before = first.get_balance()
+
+    # 模拟重启：新实例、同库文件
+    second = SqliteStoreBackend(db)
+    order = second.get_order("FLT202701010001")
+    assert order is not None, "重启后订单应仍存在，实际丢失（启动时被误重置）"
+    assert order["status"] == "ISSUED" and order["ticket_nos"] == ["MU-1"], \
+        "重启后订单字段应不变，实际 {}".format(order)
+    assert second.get_balance() == bal_before, \
+        "重启后余额应为 {}，实际 {}".format(bal_before, second.get_balance())
+    assert second.flights[0]["cabins"][0]["seats_left"] == seat_before, \
+        "重启后内存 catalog 库存应从库复原为 {}，实际 {}".format(
+            seat_before, second.flights[0]["cabins"][0]["seats_left"])
+
+
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1716")
+def test_order_no_unique_across_restart(tmp_path):
+    """TC-1716 跨重启不撞号：重启后生成的新订单号不得与历史单重复（防静默覆盖）。"""
+    db = str(tmp_path / "uniq.db")
+    first = SqliteStoreBackend(db)
+    no1 = first.next_order_no("FLT")
+    first.create_order(no1, {"order_no": no1, "type": "FLIGHT", "status": "PENDING_PAYMENT"})
+
+    second = SqliteStoreBackend(db)  # 重启：_seq 从既有订单数兜底
+    no2 = second.next_order_no("FLT")
+    assert no1 != no2, "重启后新单号不应与历史单撞号，均为 {}".format(no1)
+
+
+@pytest.mark.tier("core")
+@pytest.mark.trace(contract="travel-v0.1", req="TC-1717")
+def test_explicit_reset_still_wipes_persisted(tmp_path):
+    """TC-1717 重置与重启分道：/api/admin/reset 走的 seed() 仍应清库回基线（测试隔离不变）。"""
+    db = str(tmp_path / "reset.db")
+    first = SqliteStoreBackend(db)
+    first.create_order("FLT202701010050", {"order_no": "FLT202701010050", "type": "FLIGHT", "status": "ISSUED"})
+
+    # 显式重置（测试 setup 会走这个路径）必须把重启保留的数据也擦干净
+    SqliteStoreBackend(db).seed()
+    after = SqliteStoreBackend(db)
+    assert after.get_order("FLT202701010050") is None, "seed() 应清空订单（测试隔离），重启保留不得牺牲重置语义"
+    assert after.get_balance() == 1000000, "seed() 后余额应回基线"

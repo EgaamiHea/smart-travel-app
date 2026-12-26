@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS ticket_stock (
 class SqliteStoreBackend(StoreBackend):
     """SQLite 落库版存储。方法语义与 InMemoryStoreBackend 等价，只是状态持久化到文件。"""
 
-    def __init__(self, db_path=":memory:"):
+    def __init__(self, db_path="artifacts/store.db"):
         self.db_path = db_path
         self._seq = 0
         self.flights = []
@@ -64,10 +64,38 @@ class SqliteStoreBackend(StoreBackend):
         self.balance = _BALANCE_INIT
         with self._conn() as con:
             con.executescript(_SCHEMA)
-        self.seed()
+        # 关键区分：仅空库首次启动灌基线；已有数据则载入并保留（重启不丢数据）。
+        # 显式重置走 seed()（/api/admin/reset 与测试隔离调用），不受此处影响。
+        if self._is_empty():
+            self.seed()
+        else:
+            self._load_catalog()
 
     def _conn(self):
         return sqlite3.connect(self.db_path)
+
+    def _is_empty(self):
+        """account 表无行视为全新库（首次启动）。"""
+        with self._conn() as con:
+            row = con.execute("SELECT COUNT(*) FROM account").fetchone()
+        return not row or row[0] == 0
+
+    def _load_catalog(self):
+        """重启路径：从模板重建 catalog 结构，再用库中持久化的库存/余额/序号覆盖，复原视图。"""
+        self.flights = json.loads(json.dumps(_FLIGHT_TEMPLATE, ensure_ascii=False))
+        self.hotels = json.loads(json.dumps(_HOTEL_TEMPLATE, ensure_ascii=False))
+        self.tickets = json.loads(json.dumps(_TICKET_TEMPLATE, ensure_ascii=False))
+        with self._conn() as con:
+            for fn, cabin, val in con.execute("SELECT flight_no, cabin, seats_left FROM flight_stock"):
+                self._sync_flight(fn, cabin, val)
+            for hid, rid, val in con.execute("SELECT hotel_id, room_id, stock FROM hotel_stock"):
+                self._sync_hotel(hid, rid, val)
+            for pid, val in con.execute("SELECT product_id, stock FROM ticket_stock"):
+                self._sync_ticket(pid, val)
+            bal = con.execute("SELECT balance FROM account WHERE id=1").fetchone()
+            self.balance = bal[0] if bal else _BALANCE_INIT
+            # 序号以既有订单数兜底，配合 next_order_no 去重循环，防重启后撞号
+            self._seq = con.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
 
     # ---- 幂等造数：重置内存 catalog + 清空重建所有表 ----
     def seed(self):
@@ -95,9 +123,12 @@ class SqliteStoreBackend(StoreBackend):
                             (t["product_id"], t["stock"]))
 
     def next_order_no(self, prefix):
-        self._seq += 1
-        now = datetime.now().strftime("%Y%m%d")
-        return "{}{}{:04d}".format(prefix, now, self._seq)
+        """重启安全：跳过与既有订单的撞号，避免重启后新单与历史单同号被静默覆盖。"""
+        while True:
+            self._seq += 1
+            order_no = "{}{}{:04d}".format(prefix, datetime.now().strftime("%Y%m%d"), self._seq)
+            if self.get_order(order_no) is None:
+                return order_no
 
     def deadline(self, minutes=30):
         return (datetime.now() + timedelta(minutes=minutes)).isoformat()
