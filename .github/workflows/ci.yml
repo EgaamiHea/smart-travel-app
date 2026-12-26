@@ -30,10 +30,8 @@ jobs:
           python-version: "3.11"
 
       # R-HL-005：用例禁止裸 screenshot，必须走 VisualAssert（守护 TESTUI-2026-0001）
-      # 按 index.md「新增规则流程」第 4 步先 canary 试跑一周，2026-12-24 起删掉
-      # continue-on-error 转硬阻断。
+      # canary 试跑一周已于 2026-12-24 到期，2026-12-26 本地实测门禁 PASS，转硬阻断。
       - name: Visual assertion timing gate
-        continue-on-error: true
         run: python -m framework.gates.visual_timing --tests-dir tests
 
       # canary 到期守卫：2026-12-24 后若上一步仍挂着 continue-on-error 则硬阻断，
@@ -180,11 +178,10 @@ jobs:
         run: python -m pytest tests -m "not visual"
 
       # R-CASE-005：通过率度量门禁（读 --junitxml 产物，达标线 98%）。if: always()
-      # 确保即使有用例失败也出度量报告；按「新增规则流程」第 4 步先 canary
-      # （continue-on-error）试跑一周，2026-12-24 起由 static-gates 到期守卫逼转硬阻断。
+      # 确保即使有用例失败也出度量报告；canary 试跑一周已于 2026-12-24 到期，
+      # 2026-12-26 本地实测通过率 100% 达标，转硬阻断。
       - name: Pass-rate metrics gate (R-CASE-005)
         if: always()
-        continue-on-error: true
         run: python -m framework.gates.pass_rate --junit artifacts/junit.xml --min-pass-rate 0.98 --json-out artifacts/metrics.json
 
       - name: Load Allure history
