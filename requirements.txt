@@ -1,5 +1,6 @@
 allure-pytest==2.13.5
 flask==3.0.3
+jsonschema==4.25.1  # 契约响应结构机器校验（tests/api/contracts）；requests/pytest 无等价 JSON Schema 能力
 locust==2.34.0
 playwright==1.48.0
 pytest==8.3.4
