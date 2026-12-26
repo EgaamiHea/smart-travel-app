@@ -1,0 +1,159 @@
+"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
+"TC-1004 P1 缺少必填参数 dep_date 返回 1001。","5","test_flight_search_missing_required_field","tests.api","2026-12-26","passed","2026-12-26","","test_flight","",""
+"TC-1606(D-01) P0：余票 0 的 CA1832 在机票页应呈售罄态、下单按钮不可用。
+
+    根因见 miniapp/pages/flight/flight.js:81 `soldOut: c.seats_left < 0`（应 <=0）：
+    seats_left==0 时被算成非售罄，按钮仍是「订 …」可点。未修前本用例应 RED。
+    ","0","test_mini_flight_soldout_cannot_order","tests.mini","2026-12-26","skipped","2026-12-26","","test_mini_flight","",""
+"TC-1607(D-02) P1：15 位证件号应被端上校验拦截，不得发出下单请求。
+
+    断言打在""请求次数""而非提示文案（方案要求）：根因见 utils/validate.js 的
+    ID_CARD_RE 放行 15 位，导致""端上放行、后端拒绝""的体验断层。未修前应 RED。
+    ","0","test_mini_order_rejects_15_digit_id_without_request","tests.mini","2026-12-26","skipped","2026-12-26","","test_mini_flight","",""
+"TC-1007 P1 余票不足（CA1832 经济舱 seats_left=0）返回 409/2003。","5","test_flight_create_order_no_seats_left","tests.api","2026-12-26","passed","2026-12-26","","test_flight","",""
+"TC-1401 P0 未携带 Token 返回 HTTP 401。","5","test_api_rejects_request_without_token","tests.api","2026-12-26","passed","2026-12-26","","test_auth","",""
+"TC-1301 P0 行程规划：mock 模式返回天数对应的行程结构。","14","test_ai_plan_mock_mode_returns_itinerary","tests.api","2026-12-26","passed","2026-12-26","","test_ai","",""
+"TC-1711 扣减余票：库中 seats_left 与内存 catalog 属性同步减少。","0","test_flight_seat_change_persisted_and_synced","tests.api","2026-12-26","passed","2026-12-26","","test_sqlite_persistence","",""
+"TC-1014 P1 支付成功：订单状态 PENDING_PAYMENT→ISSUED，余额精确扣减 680。
+
+    缺陷动机：只断言「支付返回 200」抓不到「支付不扣钱 / 不改订单状态」类缺陷，
+    故用双证据链（订单状态流转 + 余额变化量）替代单一返回值断言。
+    契约依据：MU5101 经济舱票价 680 元（travel-v0.1）。
+    ","38","test_flight_pay_success","tests.api","2026-12-26","passed","2026-12-26","","test_flight","",""
+"TC-1712 余额增量：account 表落库，get_balance 与库值一致。","1","test_balance_change_persisted","tests.api","2026-12-26","passed","2026-12-26","","test_sqlite_persistence","",""
+"TC-1103 P0 退订：入住前 24h 以上全额退款。","16","test_hotel_cancel_full_refund_before_24h","tests.api","2026-12-26","passed","2026-12-26","","test_hotel","",""
+"TC-1010 P1 已出票订单重复支付返回 409/2002。","17","test_flight_pay_twice_rejected","tests.api","2026-12-26","passed","2026-12-26","","test_flight","",""
+"TC-1511 酒店搜索_默认上海_展示酒店列表 (P0)。
+
+    前置：Mock 造数含上海 3 家酒店（外滩悦居/虹桥商务/浦东家庭）。
+    断言：列表标题「酒店列表（3）」。
+    ","2099","test_hotel_search_default_shanghai_shows_list","tests.ui","2026-12-26","passed","2026-12-26","","test_ui_hotel","",""
+"TC-1703 酒店搜索响应结构符合契约。","6","test_hotel_search_response_matches_contract","tests.api","2026-12-26","passed","2026-12-26","","test_contract_schema","",""
+"TC-1015 P1 退票成功：状态 REFUNDED、退款 544、余额回补 864、座位归还 +1。
+
+    缺陷动机：只断言「退票返回 200」抓不到「退票不退钱 / 不还座位 / 不改状态」类缺陷，
+    故用四证据链（退款金额 + 状态流转 + 余额变化量 + 库存变化量）替代单一返回值断言。
+    契约依据：MU5101 经济舱 680 元，退款 = int(票面 × REFUND_RATE)（travel-v0.1 第 5 节）。
+    ","59","test_flight_refund_success","tests.api","2026-12-26","passed","2026-12-26","","test_flight","",""
+"TC-1006 P1 航班不存在返回 404/1002。","5","test_flight_create_order_flight_not_found","tests.api","2026-12-26","passed","2026-12-26","","test_flight","",""
+"TC-1303 P1 days 越界（10）回落默认 3 天。","6","test_ai_plan_days_out_of_range_falls_back","tests.api","2026-12-26","passed","2026-12-26","","test_ai","",""
+"TC-1203 P0 退款：游玩日前 48h 以上全额退款。","16","test_ticket_refund_full_before_48h","tests.api","2026-12-26","passed","2026-12-26","","test_ticket","",""
+"TC-1013 P1 库存扣减：CA1832 商务舱仅 4 座，连下 4 单后第 5 单应 409/2003。
+
+    设计意图：逐单下单能暴露「下单不扣库存」类缺陷（单笔订单多人无法发现累积未扣减）。
+    ","27","test_flight_create_order_stock_depleted_after_sequential_orders","tests.api","2026-12-26","passed","2026-12-26","","test_flight","",""
+"TC-1717 重置与重启分道：/api/admin/reset 走的 seed() 仍应清库回基线（测试隔离不变）。","5","test_explicit_reset_still_wipes_persisted","tests.api","2026-12-26","passed","2026-12-26","","test_sqlite_persistence","",""
+"TC-1521 门票搜索_默认上海_展示门票列表 (P0)。
+
+    前置：Mock 造数含上海 3 个门票商品（迪士尼/夜游一日游/马戏城）。
+    断言：列表标题「门票列表（3）」。
+    ","2157","test_ticket_search_default_shanghai_shows_list","tests.ui","2026-12-26","passed","2026-12-26","","test_ui_ticket","",""
+"TC-1715 重启不丢数据：同库文件重建实例（模拟新进程），订单/余额/库存仍在。
+
+    第二实例代表“重启后的新进程”：读同一个 .db 文件。必须保留上一进程的写入，
+    而非被启动初始化洗掉（区分于 seed() 显式重置）。
+    ","5","test_data_survives_process_restart","tests.api","2026-12-26","passed","2026-12-26","","test_sqlite_persistence","",""
+"TC-1205 P1 商品不存在返回 404/1202。","6","test_ticket_create_order_product_not_found","tests.api","2026-12-26","passed","2026-12-26","","test_ticket","",""
+"TC-1204 P1 数量超上限（21）返回 1001。","6","test_ticket_create_order_quantity_exceeded","tests.api","2026-12-26","passed","2026-12-26","","test_ticket","",""
+"TC-1609(#6) P1：页面退款预估必须等于后端实际退款额（费率无关的内部一致性）。
+
+    不断言""预估=544""（那会把待确认的基准费率写死），只断言两个实测值相等：
+    页面 #od-estimate（format.js REFUND_RATE=0.9） 与 后端 refund 接口返回的 refund_amount
+    （flight.py int(total×0.8)）。两边费率不一致 → 预估≠实际，本用例应 RED。
+    无论 Q1 最终定 10% 还是 20%，只要两端口径对齐即可转绿。
+    ","0","test_mini_refund_estimate_matches_backend_actual","tests.mini","2026-12-26","skipped","2026-12-26","","test_mini_flight","",""
+"TC-1105 P1 房型库存不足（H003 库存 12，连续预订至超售）返回 1103。","18","test_hotel_create_order_room_stock_exhausted","tests.api","2026-12-26","passed","2026-12-26","","test_hotel","",""
+"TC-1202 P0 主链路：下单→支付→出票，票码数量=数量。","11","test_ticket_create_pay_issue_main_flow","tests.api","2026-12-26","passed","2026-12-26","","test_ticket","",""
+"TC-1001 P0 机票搜索成功：返回上海→北京航班且按出发时间升序。","5","test_flight_search_returns_sorted_flights","tests.api","2026-12-26","passed","2026-12-26","","test_flight","",""
+"TC-1531 AI助手_mock模式_生成行程 (P0)。
+
+    前置：backend 以 mock 模式启动（不注入 DEEPSEEK_API_KEY），默认需求上海 3 天。
+    断言：模式徽标「模式：mock」，首尾两日行程卡片可见。
+    ","2135","test_ai_plan_mock_mode_generates_itinerary","tests.ui","2026-12-26","passed","2026-12-26","","test_ui_ai","",""
+"TC-2003 P1 未支付订单改签返回 409/2002。","11","test_flight_change_pending_payment_rejected","tests.api","2026-12-26","passed","2026-12-26","","test_flight","",""
+"TC-1008 P1 证件号格式非法返回 1001。","6","test_flight_create_order_invalid_id_card","tests.api","2026-12-26","passed","2026-12-26","","test_flight","",""
+"TC-1716 跨重启不撞号：重启后生成的新订单号不得与历史单重复（防静默覆盖）。","4","test_order_no_unique_across_restart","tests.api","2026-12-26","passed","2026-12-26","","test_sqlite_persistence","",""
+"TC-1701 机票搜索响应结构符合契约。","10","test_flight_search_response_matches_contract","tests.api","2026-12-26","passed","2026-12-26","","test_contract_schema","",""
+"TC-1003 P0 退票：已出票订单退款金额为票面价 80%。","16","test_flight_refund_returns_80_percent","tests.api","2026-12-26","passed","2026-12-26","","test_flight","",""
+"TC-1009 P1 重复退票：拒绝 409/2002 + 拒绝零副作用（余额/状态/座位不变）。
+
+    缺陷动机：财务对账发现一笔订单被退了两次款，接口日志里第二次明明返回 409——
+    「假拒绝」类缺陷：后端若先执行退款再检查状态，返回码完美但钱真动了；
+    只断返回码抓不到，故用「拒绝断言 + 三重复查（证据A/B/C）」断世界没变。
+    契约依据：退票须 ISSUED；REFUNDED 再退返 409/2002（travel-v0.1 第 5 节）。
+    ","70","test_flight_refund_twice_rejected","tests.api","2026-12-26","passed","2026-12-26","","test_flight","",""
+"TC-1532 AI助手_需求为空_参数校验拦截 (P1)。
+
+    前置：清空「旅行需求」输入框。
+    断言：提示「query 必填」，无行程卡片生成。
+    ","2329","test_ai_plan_empty_query_blocked","tests.ui","2026-12-26","passed","2026-12-26","","test_ui_ai","",""
+"TC-1107 P1 非 COMPLETED 订单点评返回 409/2002。","16","test_hotel_review_rejected_when_not_completed","tests.api","2026-12-26","passed","2026-12-26","","test_hotel","",""
+"TC-1714 未设 STORE_BACKEND 时默认注入内存版——切换是配置驱动、opt-in 的。","0","test_default_store_backend_is_memory","tests.api","2026-12-26","passed","2026-12-26","","test_sqlite_persistence","",""
+"TC-1005 P1 日期格式错误返回 1001。","6","test_flight_search_invalid_date_format","tests.api","2026-12-26","passed","2026-12-26","","test_flight","",""
+"TC-1702 下单→支付→详情→退票 各响应结构符合契约。","24","test_flight_order_lifecycle_response_schemas","tests.api","2026-12-26","passed","2026-12-26","","test_contract_schema","",""
+"TC-1704 门票搜索响应结构符合契约。","6","test_ticket_search_response_matches_contract","tests.api","2026-12-26","passed","2026-12-26","","test_contract_schema","",""
+"TC-1206 P1 库存不足（admin 造数将库存置 2，购买 3）返回 409/1203。","12","test_ticket_create_order_stock_exhausted","tests.api","2026-12-26","passed","2026-12-26","","test_ticket","",""
+"TC-1608(D-04/#7) P1：余额不足导致支付失败后，订单详情页不得显示「已出票」。
+
+    断言写应有行为：契约成功路径「支付→ISSUED」反推失败必保持「待支付」并回滚。
+    根因 order-detail.js:77 pay() 发请求前就把界面乐观置 ISSUED，payByBalance()
+    失败分支只写提示、不回滚也不 load()。缺陷未修前应 RED。
+    ","0","test_mini_pay_failure_must_not_show_issued","tests.mini","2026-12-26","skipped","2026-12-26","","test_mini_flight","",""
+"TC-1101 P0 酒店搜索成功：返回上海酒店且按评分降序。","6","test_hotel_search_returns_rating_sorted","tests.api","2026-12-26","passed","2026-12-26","","test_hotel","",""
+"TC-1012 P1 日期值越界（格式合法但月份/日非法，区别于 TC-1005 的格式错误）返回 1001。","5","test_flight_search_bad_date_format_rejected","tests.api","2026-12-26","passed","2026-12-26","","test_flight","",""
+"TC-1102 P0 主链路：下单→支付→确认，金额=单价×晚数。","16","test_hotel_create_pay_confirm_main_flow","tests.api","2026-12-26","passed","2026-12-26","","test_hotel","",""
+"TC-1506(#1) 机票搜索_售罄航班下单入口_应不可下单 (P1)。
+
+    前置：Mock 造数 CA1832 经济舱余票为 0（store seed）。
+    应有行为：售罄航班的下单按钮应禁用/不可交互（同小程序 TC-1606 的 L2 对照）。
+    现状：Flutter flight_page.dart:149 无 seats_left gate，按钮仍可点 → 未修前 RED。
+    （提测为 xfail，保 CI 绿；Flutter 补 gate 后转 XPASS 提醒提升为常规用例。）
+    ","6910","test_flight_soldout_button_should_be_disabled","tests.ui","2026-12-26","skipped","2026-12-26","","test_ui_flight","",""
+"TC-1513 酒店入住_未支付订单_状态机拦截 (P1)。
+
+    前置：仅下单（PENDING_PAYMENT），不支付。
+    断言：点「入住」被拦截，提示「订单状态不允许入住完成」。
+    ","3198","test_hotel_checkout_without_pay_blocked","tests.ui","2026-12-26","passed","2026-12-26","","test_ui_hotel","",""
+"TC-1705 非法请求返回错误信封：code 非 0、data 为 null。","6","test_invalid_request_returns_error_envelope","tests.api","2026-12-26","passed","2026-12-26","","test_contract_schema","",""
+"TC-1503 机票下单_证件号非法_参数校验拦截 (P1)。
+
+    前置：乘机人证件号改为非法值（""123""）。
+    断言：下单失败，提示「证件号格式错误」。
+    ","3305","test_flight_order_invalid_id_card_blocked","tests.ui","2026-12-26","passed","2026-12-26","","test_ui_flight","",""
+"TC-1512 酒店预订支付入住点评_全链路_状态流转正确 (P0)。
+
+    前置：外滩悦居房型有库存，账户余额充足。
+    断言：下单成功（先查房型）→ 支付 CONFIRMED → 入住 COMPLETED → 点评成功。
+    ","3836","test_hotel_order_pay_checkout_review_full_chain","tests.ui","2026-12-26","passed","2026-12-26","","test_ui_hotel","",""
+"TC-1402 P1 错误 Token 返回 HTTP 401。","6","test_api_rejects_request_with_wrong_token","tests.api","2026-12-26","passed","2026-12-26","","test_auth","",""
+"TC-1706 反例自测：缺必填 / 枚举越界 / 类型错必须被 schema 拒绝（证明 schema 有效）。","0","test_flight_search_schema_rejects_bad_structure","tests.api","2026-12-26","passed","2026-12-26","","test_contract_schema","",""
+"TC-1011 P1 余额不足返回 409/3001（admin 造数将余额置 100）。","16","test_flight_pay_insufficient_balance","tests.api","2026-12-26","passed","2026-12-26","","test_flight","",""
+"TC-2002 P1 目标航班无座（CA1832 ECONOMY seats_left=0）改签返回 409/2003。","16","test_flight_change_no_seats_left","tests.api","2026-12-26","passed","2026-12-26","","test_flight","",""
+"TC-1201 P0 商品搜索成功：上海返回 3 个商品。","6","test_ticket_search_returns_products","tests.api","2026-12-26","passed","2026-12-26","","test_ticket","",""
+"TC-2001 P0 改签成功：MU5101(680)→HO1251(520) 退差价 160，订单航班更新。","21","test_flight_change_lower_price_refunds_diff","tests.api","2026-12-26","passed","2026-12-26","","test_flight","",""
+"TC-1501 机票搜索_默认上海北京_展示航班列表 (P0)。
+
+    前置：Mock 造数含上海→北京 2 条航线（MU5101/CA1832）。
+    断言：列表标题「航班列表（2）」，且 MU5101 卡片可见。
+    ","1832","test_flight_search_default_route_shows_list","tests.ui","2026-12-26","passed","2026-12-26","","test_ui_flight","",""
+"TC-1713 seed() 幂等：建单/改库存后重置，订单清空、余额与库存回基线。","1","test_seed_is_idempotent_reset","tests.api","2026-12-26","passed","2026-12-26","","test_sqlite_persistence","",""
+"TC-1104 P1 check_out 不晚于 check_in 返回 1001。","7","test_hotel_search_checkout_not_after_checkin","tests.api","2026-12-26","passed","2026-12-26","","test_hotel","",""
+"TC-1106 P1 星级过滤：FIVE 只返回五星酒店。","6","test_hotel_search_filter_by_star","tests.api","2026-12-26","passed","2026-12-26","","test_hotel","",""
+"TC-1504 机票搜索_不存在的航线_展示含城市名的空状态提示 (P1)。
+
+    前置：搜索拉萨→三亚（Mock 造数中无此航线，搜索结果为空数组）。
+    断言：展示「未找到 拉萨→三亚 的航班，请更换城市或日期重试」。
+    ","3650","test_flight_search_no_result_shows_empty_state","tests.ui","2026-12-26","passed","2026-12-26","","test_ui_flight","",""
+"TC-1002 P0 主链路：下单→支付→出票，票号数量=乘机人数。","17","test_flight_create_pay_issue_main_flow","tests.api","2026-12-26","passed","2026-12-26","","test_flight","",""
+"TC-1710 下单/改单后，orders 表持久化行与最终状态一致。","1","test_order_persisted_to_sqlite","tests.api","2026-12-26","passed","2026-12-26","","test_sqlite_persistence","",""
+"TC-1522 门票购买支付退款_全链路_状态流转正确 (P0)。
+
+    前置：迪士尼门票库存 500，账户余额充足；游玩日传动态未来日期（now+10 天）以确保全额退款。
+    断言：下单成功（总价 575）→ 支付 ISSUED → 退款成功（575）。
+    ","4448","test_ticket_buy_pay_refund_full_chain","tests.ui","2026-12-26","passed","2026-12-26","","test_ui_ticket","",""
+"TC-1502 机票下单支付退票_全链路_状态流转正确 (P0)。
+
+    前置：Mock 造数 MU5101 经济舱有票（680 元），账户余额充足。
+    断言：下单成功 → 支付成功 ISSUED → 退票成功（退款 544 = 680×0.8）。
+    ","3600","test_flight_order_pay_refund_full_chain","tests.ui","2026-12-26","passed","2026-12-26","","test_ui_flight","",""
+"TC-1302 P1 query 缺失返回 1001。","6","test_ai_plan_missing_query","tests.api","2026-12-26","passed","2026-12-26","","test_ai","",""
