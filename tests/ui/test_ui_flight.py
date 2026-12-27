@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""机票页 UI 用例（被测对象：Flutter Web 语义树；PO 分层见 pages/flight_page.py）。
+"""机票页 UI 用例（被测对象：Flutter Web 语义树；PO 分层见 tests/ui/pages/flight_page.py）。
 
 用例层零 locator：所有定位与可见性断言收敛在 Page Object 内（hard-limits 硬约束）。
 """
@@ -8,14 +8,13 @@ import re
 import pytest
 
 from config.settings import settings
+from tests.data.flight_contract import FARE, REFUND_RATE
 from tests.ui.pages.flight_page import FlightPage
 from tests.ui.pages.visual_assert import VisualAssert
 
 pytestmark = pytest.mark.domain("travel-booking")
 
-# 契约常量（docs/api_flight_contract.md）：期望值以契约为准、用算式引用而非裸数字
-FARE = 680           # MU5101 经济舱票价
-REFUND_RATE = 0.8    # 机票退款比例（退票退 80%，向下取整）
+# 契约业务事实（FARE/REFUND_RATE）取自 tests/data/flight_contract.py 单一真相源，期望值用算式引用而非裸数字
 
 
 @pytest.mark.tier("smoke")

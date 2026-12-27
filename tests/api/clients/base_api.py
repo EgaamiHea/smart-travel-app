@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """API 客户端基类：包装外部注入的请求上下文（Playwright APIRequestContext）。
 
-分层约定：URL 拼接与请求发送只出现在 apis/ 内，用例层只调用语义化方法。
+分层约定：URL 拼接与请求发送只出现在 tests/api/clients/ 内，用例层只调用语义化方法。
 """
 
 

@@ -6,15 +6,17 @@
 """
 import pytest
 
-# ─── 测试数据常量（资金链路三用例共用；出处标注 = 契约 docs/api_flight_contract.md）───
+from tests.data.flight_contract import (
+    FLIGHT_NO, CABIN, CABIN_BUSINESS, FARE,
+    SOLD_OUT_FLIGHT, TARGET_FLIGHT, TARGET_FARE, REFUND_RATE,
+)
+
+# ─── 测试输入 / 造数意图值（单文件自用，inline 保留）───
+# 契约业务事实（票价/费率/航班/舱位）已收敛到 tests/data/flight_contract.py，api/ui 共享单一真相源。
 PASSENGER = {"name": "张三", "id_card": "110101199001011234"}  # 合成数据，非真实 PII
 MOBILE = "13800138000"
 INIT_BALANCE = 1000   # 造数基线：绝对赋值保幂等，不依赖上游用例残留
-FLIGHT_NO = "MU5101"  # 契约第3节：练手航班号
-CABIN = "ECONOMY"     # 契约第3节：舱位
-FARE = 680            # 契约第3节：MU5101 经济舱票价——期望值以契约为准，不从被测系统取数（防自我证明断言）
 ROUTE = ("上海", "北京", "2026-12-20")  # search 参数元组：解包传入 search(*ROUTE)；远未来日期防过期数据
-REFUND_RATE = 0.8     # 契约第5节：退款比例（❓分档规则待定，变更时只改这里）
 
 pytestmark = pytest.mark.domain("travel-booking")
 
@@ -41,7 +43,7 @@ def test_flight_create_pay_issue_main_flow(flight_api):
     assert status == 200 and body["code"] == 0, "下单应成功，实际 {}/{}".format(status, body)
     order_no = body["data"]["order_no"]
     assert body["data"]["status"] == "PENDING_PAYMENT"
-    assert body["data"]["total_amount"] == 680, "单张经济舱票价应为 680"
+    assert body["data"]["total_amount"] == FARE, "单张经济舱票价应为 {}".format(FARE)
 
     status, body = flight_api.pay(order_no)
     assert status == 200 and body["code"] == 0, "支付应成功，实际 {}/{}".format(status, body)
@@ -50,14 +52,14 @@ def test_flight_create_pay_issue_main_flow(flight_api):
 
     status, body = flight_api.detail(order_no)
     assert body["data"]["status"] == "ISSUED"
-    assert body["data"]["flight_no"] == "MU5101"
+    assert body["data"]["flight_no"] == FLIGHT_NO
 
 
 @pytest.mark.tier("smoke")
 @pytest.mark.trace(contract="travel-v0.1", req="TC-1003")
 def test_flight_refund_returns_80_percent(flight_api):
     """TC-1003 P0 退票：已出票订单退款金额为票面价 80%。"""
-    _, body = flight_api.create_order("MU5101", "ECONOMY", [PASSENGER], MOBILE)
+    _, body = flight_api.create_order(FLIGHT_NO, CABIN, [PASSENGER], MOBILE)
     order_no = body["data"]["order_no"]
     total = body["data"]["total_amount"]
     flight_api.pay(order_no)
@@ -65,7 +67,7 @@ def test_flight_refund_returns_80_percent(flight_api):
     status, body = flight_api.refund(order_no)
     assert status == 200 and body["code"] == 0, "退票应成功，实际 {}/{}".format(status, body)
     assert body["data"]["status"] == "REFUNDED"
-    assert body["data"]["refund_amount"] == int(total * 0.8), "退款应为票面价 80%"
+    assert body["data"]["refund_amount"] == int(total * REFUND_RATE), "退款应为票面价 80%"
 
 
 @pytest.mark.tier("core")
@@ -90,7 +92,7 @@ def test_flight_search_invalid_date_format(flight_api):
 @pytest.mark.trace(contract="travel-v0.1", req="TC-1006")
 def test_flight_create_order_flight_not_found(flight_api):
     """TC-1006 P1 航班不存在返回 404/1002。"""
-    status, body = flight_api.create_order("XX9999", "ECONOMY", [PASSENGER], MOBILE)
+    status, body = flight_api.create_order("XX9999", CABIN, [PASSENGER], MOBILE)
     assert status == 404, "HTTP 状态码应 404，实际 {}".format(status)
     assert body["code"] == 1002, "业务码应 1002，实际 {}".format(body["code"])
 
@@ -99,7 +101,7 @@ def test_flight_create_order_flight_not_found(flight_api):
 @pytest.mark.trace(contract="travel-v0.1", req="TC-1007")
 def test_flight_create_order_no_seats_left(flight_api):
     """TC-1007 P1 余票不足（CA1832 经济舱 seats_left=0）返回 409/2003。"""
-    status, body = flight_api.create_order("CA1832", "ECONOMY", [PASSENGER], MOBILE)
+    status, body = flight_api.create_order(SOLD_OUT_FLIGHT, CABIN, [PASSENGER], MOBILE)
     assert status == 409, "HTTP 状态码应 409，实际 {}".format(status)
     assert body["code"] == 2003, "业务码应 2003，实际 {}".format(body["code"])
 
@@ -109,7 +111,7 @@ def test_flight_create_order_no_seats_left(flight_api):
 def test_flight_create_order_invalid_id_card(flight_api):
     """TC-1008 P1 证件号格式非法返回 1001。"""
     bad = {"name": "张三", "id_card": "123"}
-    status, body = flight_api.create_order("MU5101", "ECONOMY", [bad], MOBILE)
+    status, body = flight_api.create_order(FLIGHT_NO, CABIN, [bad], MOBILE)
     assert status == 400 and body["code"] == 1001, "证件号非法应报 1001，实际 {}/{}".format(status, body)
 
 
@@ -177,7 +179,7 @@ def test_flight_refund_twice_rejected(flight_api, admin_api):
 @pytest.mark.trace(contract="travel-v0.1", req="TC-1010")
 def test_flight_pay_twice_rejected(flight_api):
     """TC-1010 P1 已出票订单重复支付返回 409/2002。"""
-    _, body = flight_api.create_order("MU5101", "ECONOMY", [PASSENGER], MOBILE)
+    _, body = flight_api.create_order(FLIGHT_NO, CABIN, [PASSENGER], MOBILE)
     order_no = body["data"]["order_no"]
     flight_api.pay(order_no)
 
@@ -190,7 +192,7 @@ def test_flight_pay_twice_rejected(flight_api):
 def test_flight_pay_insufficient_balance(flight_api, admin_api):
     """TC-1011 P1 余额不足返回 409/3001（admin 造数将余额置 100）。"""
     admin_api.set_balance(100)
-    _, body = flight_api.create_order("MU5101", "ECONOMY", [PASSENGER], MOBILE)
+    _, body = flight_api.create_order(FLIGHT_NO, CABIN, [PASSENGER], MOBILE)
     order_no = body["data"]["order_no"]
 
     status, body = flight_api.pay(order_no)
@@ -202,30 +204,30 @@ def test_flight_pay_insufficient_balance(flight_api, admin_api):
 @pytest.mark.trace(contract="travel-v0.2", req="TC-2001")
 def test_flight_change_lower_price_refunds_diff(flight_api):
     """TC-2001 P0 改签成功：MU5101(680)→HO1251(520) 退差价 160，订单航班更新。"""
-    _, body = flight_api.create_order("MU5101", "ECONOMY", [PASSENGER], MOBILE)
+    _, body = flight_api.create_order(FLIGHT_NO, CABIN, [PASSENGER], MOBILE)
     order_no = body["data"]["order_no"]
     flight_api.pay(order_no)
 
-    status, body = flight_api.change(order_no, "HO1251")
+    status, body = flight_api.change(order_no, TARGET_FLIGHT)
     assert status == 200 and body["code"] == 0, "改签应成功，实际 {}/{}".format(status, body)
     assert body["data"]["status"] == "ISSUED"
-    assert body["data"]["new_flight_no"] == "HO1251"
-    assert body["data"]["price_diff"] == -160, \
-        "低价改签应退差价 -160，实际 {}".format(body["data"]["price_diff"])
+    assert body["data"]["new_flight_no"] == TARGET_FLIGHT
+    assert body["data"]["price_diff"] == (TARGET_FARE - FARE), \
+        "低价改签应退差价 {}，实际 {}".format(TARGET_FARE - FARE, body["data"]["price_diff"])
 
     status, body = flight_api.detail(order_no)
-    assert body["data"]["flight_no"] == "HO1251", "订单航班应更新为目标航班"
+    assert body["data"]["flight_no"] == TARGET_FLIGHT, "订单航班应更新为目标航班"
 
 
 @pytest.mark.tier("core")
 @pytest.mark.trace(contract="travel-v0.2", req="TC-2002")
 def test_flight_change_no_seats_left(flight_api):
     """TC-2002 P1 目标航班无座（CA1832 ECONOMY seats_left=0）改签返回 409/2003。"""
-    _, body = flight_api.create_order("MU5101", "ECONOMY", [PASSENGER], MOBILE)
+    _, body = flight_api.create_order(FLIGHT_NO, CABIN, [PASSENGER], MOBILE)
     order_no = body["data"]["order_no"]
     flight_api.pay(order_no)
 
-    status, body = flight_api.change(order_no, "CA1832")
+    status, body = flight_api.change(order_no, SOLD_OUT_FLIGHT)
     assert status == 409, "HTTP 状态码应 409，实际 {}".format(status)
     assert body["code"] == 2003, "业务码应 2003，实际 {}".format(body["code"])
 
@@ -234,10 +236,10 @@ def test_flight_change_no_seats_left(flight_api):
 @pytest.mark.trace(contract="travel-v0.2", req="TC-2003")
 def test_flight_change_pending_payment_rejected(flight_api):
     """TC-2003 P1 未支付订单改签返回 409/2002。"""
-    _, body = flight_api.create_order("MU5101", "ECONOMY", [PASSENGER], MOBILE)
+    _, body = flight_api.create_order(FLIGHT_NO, CABIN, [PASSENGER], MOBILE)
     order_no = body["data"]["order_no"]
 
-    status, body = flight_api.change(order_no, "HO1251")
+    status, body = flight_api.change(order_no, TARGET_FLIGHT)
     assert status == 409, "HTTP 状态码应 409，实际 {}".format(status)
     assert body["code"] == 2002, "业务码应 2002，实际 {}".format(body["code"])
 
@@ -261,11 +263,11 @@ def test_flight_create_order_stock_depleted_after_sequential_orders(flight_api):
     设计意图：逐单下单能暴露「下单不扣库存」类缺陷（单笔订单多人无法发现累积未扣减）。
     """
     for i in range(4):
-        status, body = flight_api.create_order("CA1832", "BUSINESS", [PASSENGER], MOBILE)
+        status, body = flight_api.create_order(SOLD_OUT_FLIGHT, CABIN_BUSINESS, [PASSENGER], MOBILE)
         assert status == 200 and body["code"] == 0, \
             "第 {} 单应成功（基线库存 4 座），实际 {}/{}".format(i + 1, status, body)
 
-    status, body = flight_api.create_order("CA1832", "BUSINESS", [PASSENGER], MOBILE)
+    status, body = flight_api.create_order(SOLD_OUT_FLIGHT, CABIN_BUSINESS, [PASSENGER], MOBILE)
     assert status == 409, \
         "库存耗尽后第 5 单应被拒 409，实际 {}——期望库存不足但下单成功".format(status)
     assert body["code"] == 2003, \
